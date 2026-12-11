@@ -437,3 +437,574 @@ function gameLoop() {
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GK Battleground 2D - Custom Controls Edition v5.0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+  body { background: #0f172a; color: white; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+  .screen { position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: radial-gradient(circle, #1e293b 0%, #090d16 100%); z-index: 10; }
+  .hidden { display: none !important; }
+  h1 { font-size: 44px; color: #f59e0b; text-shadow: 0 0 20px rgba(245, 158, 11, 0.6); letter-spacing: 2px; margin-bottom: 6px; text-align: center; }
+  .subtitle { color: #38bdf8; margin-bottom: 20px; font-size: 15px; font-weight: bold; }
+  .card { background: rgba(30, 41, 59, 0.95); border: 2px solid #334155; padding: 24px; border-radius: 12px; width: 420px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.7); max-height: 85vh; overflow-y: auto; }
+  input[type="text"], select { width: 100%; padding: 11px; margin: 8px 0 16px 0; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 16px; text-align: center; }
+  .btn { width: 100%; padding: 12px; margin: 6px 0; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+  .btn-br { background: linear-gradient(45deg, #f59e0b, #d97706); color: #000; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); }
+  .btn-br:hover { transform: scale(1.02); }
+  .btn-tr { background: #2563eb; color: white; }
+  .btn-set { background: #334155; color: #e2e8f0; font-size: 14px; }
+  .btn-reset { background: #dc2626; color: white; font-size: 13px; padding: 9px; }
+
+  /* Keybind Row Styling */
+  .bind-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 8px 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #334155; }
+  .bind-label { font-size: 14px; color: #cbd5e1; font-weight: 600; }
+  .bind-btn { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 6px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; min-width: 110px; text-align: center; }
+  .bind-btn.listening { background: #f59e0b; color: #000; border-color: #fbbf24; animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+  /* HUD */
+  #hud { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  .hud-top-left { position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.65); padding: 12px 18px; border-radius: 8px; border-left: 4px solid #10b981; }
+  .bar-bg { width: 190px; height: 12px; background: #334155; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  #hp-bar { width: 100%; height: 100%; background: #10b981; transition: 0.1s; }
+  #fuel-bar { width: 100%; height: 100%; background: #eab308; transition: 0.05s; }
+  .hud-top-right { position: absolute; top: 20px; right: 20px; display: flex; gap: 12px; }
+  .stat-box { background: rgba(0,0,0,0.75); padding: 10px 14px; border-radius: 8px; font-size: 16px; font-weight: bold; border: 1px solid #334155; }
+  .stat-box span { color: #f59e0b; }
+  .hud-bottom-right { position: absolute; bottom: 25px; right: 25px; background: rgba(0,0,0,0.75); padding: 14px 22px; border-radius: 10px; border: 2px solid #f59e0b; text-align: right; }
+  .gun-name { font-size: 14px; color: #f59e0b; font-weight: bold; letter-spacing: 1px; }
+  .ammo-count { font-size: 26px; font-weight: bold; }
+  .hud-bottom-left { position: absolute; bottom: 20px; left: 20px; color: #cbd5e1; font-size: 12px; background: rgba(0,0,0,0.65); padding: 10px 14px; border-radius: 6px; border: 1px solid #334155; }
+  #exit-btn { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); pointer-events: auto; background: rgba(220, 38, 38, 0.85); color: white; border: none; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+  #end-title { font-size: 72px; font-weight: 900; letter-spacing: 4px; margin-bottom: 10px; }
+  .booyah-text { color: #fbbf24; text-shadow: 0 0 30px #f59e0b; }
+  .defeat-text { color: #ef4444; text-shadow: 0 0 30px #dc2626; }
+  canvas { display: block; background: #1e293b; cursor: crosshair; }
+</style>
+</head>
+<body>
+
+<div id="lobby-screen" class="screen">
+  <h1>GK BATTLEGROUND 2D</h1>
+  <p class="subtitle">CUSTOM KEYMAPPING & JETPACK EDITION v5.0</p>
+  <div class="card">
+    <label style="color:#cbd5e1; font-size:14px;">ENTER SOLDIER NAME</label>
+    <input type="text" id="player-name" value="GK_Khalid" maxlength="14">
+    <button class="btn btn-br" onclick="startGame('BR')">🔥 BR Mode (Battle Royale)</button>
+    <button class="btn btn-tr" onclick="startGame('TRAINING')">🎯 Training Mode</button>
+    <button class="btn btn-set" onclick="openSettings()">⚙️ Custom Controls & Keybinds</button>
+  </div>
+</div>
+
+<div id="settings-screen" class="screen hidden">
+  <h1>CUSTOM KEYBINDS</h1>
+  <p class="subtitle">Click any button below, then press your desired key</p>
+  <div class="card">
+    <div class="bind-row"><span class="bind-label">Move Left</span><button class="bind-btn" id="btn-left" onclick="listenKey('left', this)">KeyA</button></div>
+    <div class="bind-row"><span class="bind-label">Move Right</span><button class="bind-btn" id="btn-right" onclick="listenKey('right', this)">KeyD</button></div>
+    <div class="bind-row"><span class="bind-label">Jetpack Fly</span><button class="bind-btn" id="btn-fly" onclick="listenKey('fly', this)">KeyW</button></div>
+    <div class="bind-row"><span class="bind-label">Throw Grenade</span><button class="bind-btn" id="btn-nade" onclick="listenKey('nade', this)">KeyG</button></div>
+    <div class="bind-row"><span class="bind-label">Deploy Shield</span><button class="bind-btn" id="btn-shield" onclick="listenKey('shield', this)">KeyE</button></div>
+    <div class="bind-row"><span class="bind-label">Switch Gun</span><button class="bind-btn" id="btn-switch" onclick="listenKey('switch', this)">KeyQ</button></div>
+    <div class="bind-row"><span class="bind-label">Reload Gun</span><button class="bind-btn" id="btn-reload" onclick="listenKey('reload', this)">KeyR</button></div>
+    <div class="bind-row">
+      <span class="bind-label">Shoot Button</span>
+      <select id="ctrl-fire" style="width:130px; margin:0; padding:6px; font-size:13px;">
+        <option value="MOUSE">Left Click</option>
+        <option value="SPACE">Spacebar</option>
+      </select>
+    </div>
+    <button class="btn btn-reset" onclick="resetKeybinds()">Reset Default Keys</button>
+    <button class="btn btn-br" onclick="closeSettings()">Save & Back</button>
+  </div>
+</div>
+
+<div id="end-screen" class="screen hidden">
+  <div id="end-title">BOOYAH!</div>
+  <p id="end-stats" style="font-size: 22px; margin-bottom: 25px; color: #e2e8f0;"></p>
+  <div class="card">
+    <button class="btn btn-br" onclick="returnLobby()">Return to Lobby</button>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div class="hud-top-left">
+    <div id="hud-name" style="font-weight:bold; font-size:16px;">GK_Khalid</div>
+    <div class="bar-bg"><div id="hp-bar"></div></div>
+    <div id="hp-text" style="font-size:11px; margin-top:3px; color:#a7f3d0;">HP: 200 / 200</div>
+    <div class="bar-bg" style="height:8px; margin-top:6px;"><div id="fuel-bar"></div></div>
+    <div style="font-size:10px; margin-top:2px; color:#fde047;">JETPACK FUEL</div>
+  </div>
+  <button id="exit-btn" onclick="returnLobby()">Exit Match</button>
+  <div class="hud-top-right">
+    <div class="stat-box">ALIVE: <span id="alive-count">8</span></div>
+    <div class="stat-box">KILLS: <span id="kill-count">0</span></div>
+    <div class="stat-box">💣 <span id="nade-count">5</span></div>
+    <div class="stat-box">🛡️ <span id="shield-count">3</span></div>
+  </div>
+  <div class="hud-bottom-left" id="controls-hint"></div>
+  <div class="hud-bottom-right">
+    <div class="gun-name" id="gun-label">M4A1 - ASSAULT RIFLE</div>
+    <div class="ammo-count"><span id="ammo-mag">30</span> / <span id="ammo-res">∞</span></div>
+    <div id="reload-msg" style="color:#f87171; font-size:12px; height:16px;"></div>
+  </div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Custom Keybinds Object
+let keybinds = {
+  left: "KeyA", right: "KeyD", fly: "KeyW",
+  nade: "KeyG", shield: "KeyE", switch: "KeyQ",
+  reload: "KeyR", fire: "MOUSE", speed: 5.4
+};
+let listeningAction = null;
+let listeningBtn = null;
+
+function formatKeyName(code) {
+  return code.replace("Key", "").replace("Arrow", "Arrow ");
+}
+
+function listenKey(action, btnEl) {
+  if (listeningBtn) listeningBtn.classList.remove("listening");
+  listeningAction = action;
+  listeningBtn = btnEl;
+  btnEl.innerText = "Press key...";
+  btnEl.classList.add("listening");
+}
+
+function resetKeybinds() {
+  keybinds = {
+    left: "KeyA", right: "KeyD", fly: "KeyW",
+    nade: "KeyG", shield: "KeyE", switch: "KeyQ",
+    reload: "KeyR", fire: "MOUSE", speed: 5.4
+  };
+  document.getElementById("ctrl-fire").value = "MOUSE";
+  refreshSettingsUI();
+}
+
+function refreshSettingsUI() {
+  document.getElementById("btn-left").innerText = formatKeyName(keybinds.left);
+  document.getElementById("btn-right").innerText = formatKeyName(keybinds.right);
+  document.getElementById("btn-fly").innerText = formatKeyName(keybinds.fly);
+  document.getElementById("btn-nade").innerText = formatKeyName(keybinds.nade);
+  document.getElementById("btn-shield").innerText = formatKeyName(keybinds.shield);
+  document.getElementById("btn-switch").innerText = formatKeyName(keybinds.switch);
+document.getElementById("btn-reload").innerText = formatKeyName(keybinds.reload);
+}
+let gameMode = "BR";
+let gameRunning = false;
+let animationId;
+const WORLD_W = 2400;
+const WORLD_H = 1200;
+const GRAVITY = 0.40;
+let player = {};
+let bullets = [];
+let grenades = [];
+let explosions = [];
+let shields = [];
+let enemies = [];
+let platforms = [];
+let medkits = [];
+let keys = {};
+let mouse = { x: canvas.width / 2, y: canvas.height / 2, down: false };
+const botNames = ["Rafi_MM", "Siam_Jet", "PRO_BD71", "Ghost_99", "Sniper_X", "Tanjim_Op", "Shadow_King"];
+window.addEventListener("keydown", e => {
+// Handle Custom Keybinding Assignment
+if (listeningAction) {
+e.preventDefault();
+keybinds[listeningAction] = e.code;
+listeningBtn.innerText = formatKeyName(e.code);
+listeningBtn.classList.remove("listening");
+listeningAction = null;
+listeningBtn = null;
+return;
+}
+keys[e.code] = true;
+if (!gameRunning) return;
+if (e.code === keybinds.reload) reloadGun();
+if (e.code === keybinds.nade) throwGrenade();
+if (e.code === keybinds.shield) deployShield();
+if (e.code === keybinds.switch) switchGun();
+if (e.code === "Space" && keybinds.fire === "SPACE") mouse.down = true;
+});
+window.addEventListener("keyup", e => {
+keys[e.code] = false;
+if (e.code === "Space" && keybinds.fire === "SPACE") mouse.down = false;
+});
+window.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+window.addEventListener("mousedown", () => { if (keybinds.fire === "MOUSE" && gameRunning) mouse.down = true; });
+window.addEventListener("mouseup", () => { if (keybinds.fire === "MOUSE") mouse.down = false; });
+function openSettings() {
+refreshSettingsUI();
+document.getElementById("lobby-screen").classList.add("hidden");
+document.getElementById("settings-screen").classList.remove("hidden");
+}
+function closeSettings() {
+listeningAction = null;
+keybinds.fire = document.getElementById("ctrl-fire").value;
+document.getElementById("settings-screen").classList.add("hidden");
+document.getElementById("lobby-screen").classList.remove("hidden");
+}
+function returnLobby() {
+gameRunning = false;
+cancelAnimationFrame(animationId);
+document.getElementById("hud").classList.add("hidden");
+document.getElementById("end-screen").classList.add("hidden");
+document.getElementById("lobby-screen").classList.remove("hidden");
+}
+function buildMiniMilitiaMap() {
+platforms = [
+{ x: 0, y: WORLD_H - 60, w: WORLD_W, h: 60 },
+{ x: 200, y: 920, w: 420, h: 28 },
+{ x: 1780, y: 920, w: 420, h: 28 },
+{ x: 850, y: 840, w: 700, h: 30 },
+{ x: 400, y: 620, w: 450, h: 28 },
+{ x: 1550, y: 620, w: 450, h: 28 },
+{ x: 950, y: 420, w: 500, h: 28 }
+];
+}
+function startGame(mode) {
+gameMode = mode;
+let pName = document.getElementById("player-name").value.trim() || "GK_Khalid";
+document.getElementById("hud-name").innerText = pName;
+document.getElementById("controls-hint").innerText =
+Move: ${formatKeyName(keybinds.left)}/${formatKeyName(keybinds.right)} | Fly: ${formatKeyName(keybinds.fly)} | Nade: ${formatKeyName(keybinds.nade)} | Shield: ${formatKeyName(keybinds.shield)} | Gun: ${formatKeyName(keybinds.switch)} | Reload: ${formatKeyName(keybinds.reload)};
+player = {
+x: 1200, y: 750, vx: 0, vy: 0, w: 30, h: 46,
+hp: 200, maxHp: 200, fuel: 100, maxFuel: 100,
+name: pName, kills: 0, gun: "M4A1", ammo: 30, maxAmmo: 30,
+nades: 5, shields: 3, reloading: false, lastShot: 0, angle: 0, flying: false, onGround: false
+};
+bullets = []; grenades = []; explosions = []; shields = []; enemies = []; medkits = [];
+buildMiniMilitiaMap();
+if (mode === "BR") {
+for (let i = 0; i < 7; i++) {
+enemies.push({
+x: 300 + i * 280, y: 300, vx: 0, vy: 0, w: 30, h: 46,
+hp: 150, maxHp: 150, name: botNames[i], isDummy: false,
+lastShot: 0, angle: 0, flying: false, aiTimer: 0, moveDir: 1
+});
+}
+medkits = [
+{ x: 400, y: 880 }, { x: 1950, y: 880 },
+{ x: 1200, y: 380 }, { x: 600, y: 580 }, { x: 1750, y: 580 }
+];
+} else {
+player.nades = 99; player.shields = 99;
+for (let i = 0; i < 5; i++) {
+enemies.push({
+x: 920 + i * 130, y: 780, vx: 0, vy: 0, w: 30, h: 46,
+hp: 200, maxHp: 200, name: "Dummy_" + (i + 1), isDummy: true,
+lastShot: 0, angle: Math.PI, flying: false
+});
+}
+}
+document.getElementById("lobby-screen").classList.add("hidden");
+document.getElementById("end-screen").classList.add("hidden");
+document.getElementById("hud").classList.remove("hidden");
+gameRunning = true;
+updateHUD();
+gameLoop();
+}
+function switchGun() {
+if (player.reloading) return;
+if (player.gun === "M4A1") {
+player.gun = "AWM"; player.maxAmmo = 5; player.ammo = 5;
+document.getElementById("gun-label").innerText = "AWM - HEAVY SNIPER";
+} else {
+player.gun = "M4A1"; player.maxAmmo = 30; player.ammo = 30;
+document.getElementById("gun-label").innerText = "M4A1 - ASSAULT RIFLE";
+}
+updateHUD();
+}
+function throwGrenade() {
+if (player.nades <= 0) return;
+player.nades--;
+grenades.push({
+x: player.x, y: player.y - 10,
+vx: Math.cos(player.angle) * 13,
+vy: Math.sin(player.angle) * 13 - 3,
+timer: 95
+});
+updateHUD();
+}
+function deployShield() {
+if (player.shields <= 0) return;
+player.shields--;
+shields.push({ x: player.x + Math.cos(player.angle) * 50, y: player.y, hp: 200 });
+updateHUD();
+}
+function reloadGun() {
+if (player.reloading || player.ammo === player.maxAmmo) return;
+player.reloading = true;
+document.getElementById("reload-msg").innerText = "RELOADING...";
+setTimeout(() => {
+player.ammo = player.maxAmmo;
+player.reloading = false;
+document.getElementById("reload-msg").innerText = "";
+updateHUD();
+}, 1000);
+}
+function shootBullet(x, y, angle, owner, dmg, speed) {
+bullets.push({
+x: x + Math.cos(angle) * 26, y: y + Math.sin(angle) * 26,
+vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+owner: owner, dmg: dmg, life: 75
+});
+}
+function endGame(won) {
+gameRunning = false;
+cancelAnimationFrame(animationId);
+document.getElementById("hud").classList.add("hidden");
+const endScreen = document.getElementById("end-screen");
+const endTitle = document.getElementById("end-title");
+if (won) {
+endTitle.innerText = "BOOYAH!"; endTitle.className = "booyah-text";
+} else {
+endTitle.innerText = "DEFEAT!"; endTitle.className = "defeat-text";
+}
+document.getElementById("end-stats").innerText = Soldier: ${player.name} | Total Kills: ${player.kills};
+endScreen.classList.remove("hidden");
+}
+function updateHUD() {
+document.getElementById("hp-bar").style.width = Math.max(0, (player.hp / player.maxHp) * 100) + "%";
+document.getElementById("hp-text").innerText = HP: ${Math.max(0, Math.ceil(player.hp))} / ${player.maxHp};
+document.getElementById("fuel-bar").style.width = Math.max(0, (player.fuel / player.maxFuel) * 100) + "%";
+document.getElementById("alive-count").innerText = gameMode === "BR" ? enemies.length + 1 : "TRAINING";
+document.getElementById("kill-count").innerText = player.kills;
+document.getElementById("ammo-mag").innerText = player.ammo;
+document.getElementById("nade-count").innerText = player.nades;
+document.getElementById("shield-count").innerText = player.shields;
+}
+function applyPhysics(ent) {
+ent.vy += GRAVITY;
+ent.x += ent.vx;
+ent.y += ent.vy;
+ent.onGround = false;
+if (ent.x < 25) ent.x = 25;
+if (ent.x > WORLD_W - 25) ent.x = WORLD_W - 25;
+if (ent.y < 30) { ent.y = 30; ent.vy = 0; }
+for (let p of platforms) {
+if (ent.vy >= 0 && ent.x + 12 > p.x && ent.x - 12 < p.x + p.w &&
+ent.y + 23 >= p.y && ent.y + 23 - ent.vy <= p.y + 12) {
+ent.y = p.y - 23; ent.vy = 0; ent.onGround = true;
+}
+}
+}
+function drawMiniMilitiaCharacter(ent, isPlayer) {
+ctx.save();
+ctx.translate(ent.x, ent.y);
+ctx.fillStyle = isPlayer ? "#fbbf24" : "#ffffff";
+ctx.font = "bold 13px Arial";
+ctx.textAlign = "center";
+ctx.fillText(ent.name, 0, -38);
+if (!isPlayer) {
+ctx.fillStyle = "#334155"; ctx.fillRect(-20, -32, 40, 5);
+ctx.fillStyle = "#ef4444"; ctx.fillRect(-20, -32, 40 * (ent.hp / ent.maxHp), 5);
+}
+let facingLeft = Math.abs(ent.angle) > Math.PI / 2;
+let jpX = facingLeft ? 8 : -16;
+ctx.fillStyle = "#475569"; ctx.fillRect(jpX, -4, 8, 20);
+if (ent.flying) {
+ctx.fillStyle = "#f97316";
+ctx.beginPath(); ctx.moveTo(jpX, 16); ctx.lineTo(jpX + 8, 16);
+ctx.lineTo(jpX + 4, 32 + Math.random() * 10); ctx.fill();
+}
+ctx.fillStyle = "#0f172a"; ctx.fillRect(-10, 15, 7, 8); ctx.fillRect(3, 15, 7, 8);
+ctx.fillStyle = isPlayer ? "#2563eb" : "#b91c1c";
+ctx.beginPath(); ctx.roundRect(-11, 0, 22, 16, 5); ctx.fill();
+ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
+ctx.fillStyle = "#fcd34d";
+ctx.beginPath(); ctx.arc(0, -10, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = isPlayer ? "#1d4ed8" : "#dc2626";
+ctx.beginPath(); ctx.arc(0, -12, 14.5, Math.PI, 0); ctx.fill(); ctx.stroke();
+let eyeShift = facingLeft ? -4 : 4;
+ctx.fillStyle = "#0f172a"; ctx.fillRect(-9 + eyeShift * 0.4, -14, 18, 6);
+ctx.fillStyle = isPlayer ? "#38bdf8" : "#f87171";
+ctx.fillRect(-7 + eyeShift * 0.4, -13, 6, 4); ctx.fillRect(1 + eyeShift * 0.4, -13, 6, 4);
+ctx.save();
+ctx.translate(0, 6); ctx.rotate(ent.angle);
+ctx.fillStyle = (isPlayer && player.gun === "AWM") ? "#15803d" : "#334155";
+ctx.fillRect(2, -3, (isPlayer && player.gun === "AWM") ? 34 : 26, 6);
+ctx.fillStyle = "#0f172a"; ctx.fillRect(24, -2, 8, 4);
+ctx.fillStyle = "#fcd34d";
+ctx.beginPath(); ctx.arc(10, 2, 4, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(19, 2, 4, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+ctx.restore();
+}
+function gameLoop() {
+if (!gameRunning) return;
+player.vx = 0;
+if (keys[keybinds.left]) player.vx = -keybinds.speed;
+if (keys[keybinds.right]) player.vx = keybinds.speed;
+if (keys[keybinds.fly] && player.fuel > 0) {
+player.vy = -6.4;
+player.fuel = Math.max(0, player.fuel - 0.6);
+player.flying = true;
+} else {
+player.flying = false;
+if (player.onGround) player.fuel = Math.min(player.maxFuel, player.fuel + 1.0);
+else player.fuel = Math.min(player.maxFuel, player.fuel + 0.3);
+}
+applyPhysics(player);
+updateHUD();
+player.angle = Math.atan2(mouse.y - canvas.height / 2, mouse.x - canvas.width / 2);
+let now = Date.now();
+let fireRate = player.gun === "AWM" ? 650 : 135;
+let dmg = player.gun === "AWM" ? 150 : 35;
+let bSpeed = player.gun === "AWM" ? 24 : 16;
+if (mouse.down && !player.reloading && player.ammo > 0 && now - player.lastShot > fireRate) {
+shootBullet(player.x, player.y, player.angle, "player", dmg, bSpeed);
+player.ammo--; player.lastShot = now;
+if (player.ammo === 0) reloadGun();
+}
+for (let i = grenades.length - 1; i >= 0; i--) {
+let g = grenades[i];
+g.vy += GRAVITY; g.x += g.vx; g.y += g.vy; g.timer--;
+for (let p of platforms) {
+if (g.x > p.x && g.x < p.x + p.w && g.y + 6 > p.y && g.y - 6 < p.y + p.h) {
+g.vy *= -0.5; g.vx *= 0.7; g.y = p.y - 6;
+}
+}
+if (g.timer <= 0) {
+explosions.push({ x: g.x, y: g.y, radius: 10, alpha: 1 });
+for (let j = enemies.length - 1; j >= 0; j--) {
+let en = enemies[j];
+if (Math.hypot(g.x - en.x, g.y - en.y) < 130) {
+en.hp -= 160;
+if (en.hp <= 0) {
+player.kills++;
+if (en.isDummy) en.hp = en.maxHp;
+else enemies.splice(j, 1);
+if (gameMode === "BR" && enemies.length === 0) return endGame(true);
+}
+}
+}
+grenades.splice(i, 1);
+}
+}
+for (let i = medkits.length - 1; i >= 0; i--) {
+if (Math.hypot(player.x - medkits[i].x, player.y - medkits[i].y) < 35 && player.hp < player.maxHp) {
+player.hp = Math.min(player.maxHp, player.hp + 60);
+medkits.splice(i, 1);
+}
+}
+enemies.forEach(en => {
+if (en.isDummy) { applyPhysics(en); return; }
+en.aiTimer++;
+let dist = Math.hypot(player.x - en.x, player.y - en.y);
+en.angle = Math.atan2(player.y - en.y, player.x - en.x);
+if (dist < 650) {
+en.vx = player.x > en.x ? 2.6 : -2.6;
+if (Math.abs(player.x - en.x) < 160) en.vx = 0;
+if (player.y < en.y - 40 || Math.sin(en.aiTimer * 0.05) > 0.4) {
+en.vy = -5.2; en.flying = true;
+} else { en.flying = false; }
+if (now - en.lastShot > 900) {
+shootBullet(en.x, en.y, en.angle + (Math.random() - 0.5) * 0.2, en.name, 16, 15);
+en.lastShot = now;
+}
+} else {
+if (en.aiTimer % 90 === 0) en.moveDir *= -1;
+en.vx = en.moveDir * 2.2;
+en.flying = Math.sin(en.aiTimer * 0.04) > 0.5;
+if (en.flying) en.vy = -4.8;
+}
+applyPhysics(en);
+});
+for (let i = bullets.length - 1; i >= 0; i--) {
+let b = bullets[i];
+b.x += b.vx; b.y += b.vy; b.life--;
+if (b.life <= 0) { bullets.splice(i, 1); continue; }
+let hitWall = false;
+for (let p of platforms) {
+if (b.x > p.x && b.x < p.x + p.w && b.y > p.y && b.y < p.y + p.h) { hitWall = true; break; }
+}
+for (let s = shields.length - 1; s >= 0; s--) {
+if (Math.abs(b.x - shields[s].x) < 12 && Math.abs(b.y - shields[s].y) < 35) {
+shields[s].hp -= 25;
+if (shields[s].hp <= 0) shields.splice(s, 1);
+hitWall = true; break;
+}
+}
+if (hitWall) { bullets.splice(i, 1); continue; }
+if (b.owner === "player") {
+for (let j = enemies.length - 1; j >= 0; j--) {
+let en = enemies[j];
+if (Math.abs(b.x - en.x) < 18 && Math.abs(b.y - en.y) < 24) {
+en.hp -= b.dmg; bullets.splice(i, 1);
+if (en.hp <= 0) {
+player.kills++;
+if (en.isDummy) en.hp = en.maxHp;
+else enemies.splice(j, 1);
+if (gameMode === "BR" && enemies.length === 0) return endGame(true);
+}
+break;
+}
+}
+} else {
+if (Math.abs(b.x - player.x) < 16 && Math.abs(b.y - player.y) < 23) {
+bullets.splice(i, 1);
+if (gameMode === "BR") {
+player.hp -= b.dmg;
+if (player.hp <= 0) return endGame(false);
+}
+}
+}
+}
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+ctx.save();
+ctx.translate(canvas.width / 2 - player.x, canvas.height / 2 - player.y);
+ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2;
+for (let x = 0; x <= WORLD_W; x += 120) {
+ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
+}
+ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 6; ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
+platforms.forEach(p => {
+ctx.fillStyle = "#334155"; ctx.fillRect(p.x, p.y, p.w, p.h);
+ctx.fillStyle = "#64748b"; ctx.fillRect(p.x, p.y, p.w, 6);
+});
+shields.forEach(s => {
+ctx.fillStyle = "rgba(56, 189, 248, 0.7)"; ctx.fillRect(s.x - 6, s.y - 35, 12, 70);
+ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2; ctx.strokeRect(s.x - 6, s.y - 35, 12, 70);
+});
+medkits.forEach(m => {
+ctx.fillStyle = "#10b981"; ctx.fillRect(m.x - 12, m.y - 12, 24, 24);
+ctx.fillStyle = "white"; ctx.fillRect(m.x - 3, m.y - 8, 6, 16); ctx.fillRect(m.x - 8, m.y - 3, 16, 6);
+});
+grenades.forEach(g => {
+ctx.beginPath(); ctx.arc(g.x, g.y, 7, 0, Math.PI * 2);
+ctx.fillStyle = "#22c55e"; ctx.fill();
+ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
+});
+for (let i = explosions.length - 1; i >= 0; i--) {
+let ex = explosions[i];
+ex.radius += 12; ex.alpha -= 0.08;
+ctx.beginPath(); ctx.arc(ex.x, ex.y, ex.radius, 0, Math.PI * 2);
+ctx.fillStyle = rgba(249, 115, 22, ${Math.max(0, ex.alpha)}); ctx.fill();
+if (ex.alpha <= 0) explosions.splice(i, 1);
+}
+enemies.forEach(en => drawMiniMilitiaCharacter(en, false));
+drawMiniMilitiaCharacter(player, true);
+bullets.forEach(b => {
+ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+ctx.fillStyle = b.owner === "player" ? "#fde047" : "#f87171"; ctx.fill();
+});
+ctx.restore();
+animationId = requestAnimationFrame(gameLoop);
+}
+ </script>
+</body>
+</html>
