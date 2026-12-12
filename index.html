@@ -2,27 +2,78 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>GK Battleground 2D - Army & Mountain Edition</title>
+<title>GK Battleground 2D - Pro Lobby Edition</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
-  body { background: #0c1421; color: white; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
-  .screen { position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: radial-gradient(circle, #1e293b 0%, #090d16 100%); z-index: 10; }
+  body { background: #090d16; color: white; overflow: hidden; height: 100vh; }
   .hidden { display: none !important; }
-  h1 { font-size: 44px; color: #f59e0b; text-shadow: 0 0 20px rgba(245, 158, 11, 0.6); letter-spacing: 2px; margin-bottom: 6px; text-align: center; }
-  .subtitle { color: #4ade80; margin-bottom: 20px; font-size: 15px; font-weight: bold; }
-  .card { background: rgba(30, 41, 59, 0.95); border: 2px solid #334155; padding: 24px; border-radius: 12px; width: 420px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.7); max-height: 85vh; overflow-y: auto; }
-  input[type="text"], select { width: 100%; padding: 11px; margin: 8px 0 16px 0; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 16px; text-align: center; }
-  .btn { width: 100%; padding: 12px; margin: 6px 0; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
-  .btn-br { background: linear-gradient(45deg, #f59e0b, #d97706); color: #000; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); }
-  .btn-br:hover { transform: scale(1.02); }
-  .btn-tr { background: #2563eb; color: white; }
-  .btn-set { background: #334155; color: #e2e8f0; font-size: 14px; }
-  .btn-reset { background: #dc2626; color: white; font-size: 13px; padding: 9px; }
 
+  #lobby-screen {
+    position: absolute; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 45%, #1e293b 0%, #090d16 80%);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 20px 30px; z-index: 10;
+  }
+
+  .lobby-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; }
+  .player-badge { display: flex; align-items: center; gap: 14px; background: rgba(15, 23, 42, 0.85); padding: 8px 18px; border-radius: 8px; border-left: 4px solid #f59e0b; }
+  .avatar-box { width: 44px; height: 44px; background: linear-gradient(135deg, #3f6212, #1a2e05); border: 2px solid #fbbf24; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-weight: 900; font-size: 18px; color: #fbbf24; }
+  .name-input { background: transparent; border: none; border-bottom: 1px dashed #64748b; color: white; font-size: 18px; font-weight: bold; width: 150px; outline: none; }
+  .name-input:focus { border-bottom-color: #f59e0b; }
+  .rank-tag { font-size: 11px; color: #fbbf24; font-weight: bold; letter-spacing: 1px; margin-top: 2px; }
+
+  .game-logo { text-align: center; }
+  .game-logo h1 { font-size: 32px; color: #f59e0b; text-shadow: 0 0 18px rgba(245, 158, 11, 0.6); letter-spacing: 2px; }
+  .game-logo span { font-size: 11px; color: #38bdf8; letter-spacing: 3px; font-weight: bold; }
+
+  .icon-btn { background: rgba(30, 41, 59, 0.9); border: 1px solid #475569; color: #e2e8f0; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 14px; }
+  .icon-btn:hover { background: #334155; border-color: #f59e0b; color: #fbbf24; }
+
+  .lobby-main { display: flex; justify-content: space-between; align-items: center; flex: 1; padding: 15px 0; }
+
+  .lobby-left { width: 290px; display: flex; flex-direction: column; gap: 15px; }
+  .panel-box { background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 10px; padding: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  .panel-title { font-size: 13px; color: #94a3b8; font-weight: bold; letter-spacing: 1px; margin-bottom: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 6px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-card { background: #1e293b; padding: 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
+  .stat-val { font-size: 22px; font-weight: 900; color: #fbbf24; }
+  .stat-lbl { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+
+  .gun-option { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; margin: 6px 0; background: #1e293b; border: 2px solid #334155; border-radius: 8px; cursor: pointer; transition: 0.15s; }
+  .gun-option.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
+  .gun-option b { font-size: 14px; color: white; }
+  .gun-option small { font-size: 11px; color: #94a3b8; display: block; }
+  .gun-option span { font-size: 11px; font-weight: bold; color: #64748b; }
+  .gun-option.active span { color: #fbbf24; }
+
+  .lobby-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .pedestal { width: 220px; height: 24px; background: radial-gradient(ellipse at center, rgba(245,158,11,0.5) 0%, transparent 75%); border-radius: 50%; margin-top: -15px; }
+  .unit-tag { margin-top: 8px; font-size: 12px; color: #4ade80; letter-spacing: 2px; font-weight: bold; }
+
+  .lobby-right { width: 300px; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+  .mode-card { width: 100%; background: rgba(15, 23, 42, 0.9); border: 2px solid #334155; padding: 16px; border-radius: 10px; cursor: pointer; transition: 0.2s; text-align: left; }
+  .mode-card.selected { border-color: #f59e0b; background: linear-gradient(90deg, rgba(245,158,11,0.2), rgba(15,23,42,0.95)); }
+  .mode-card h3 { font-size: 18px; color: #fbbf24; margin-bottom: 4px; }
+  .mode-card p { font-size: 12px; color: #cbd5e1; }
+
+  .start-btn {
+    width: 100%; padding: 20px; margin-top: 10px; border: none; border-radius: 10px;
+    background: linear-gradient(45deg, #f59e0b, #ea580c);
+    color: #000; font-size: 28px; font-weight: 900; letter-spacing: 3px;
+    cursor: pointer; box-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
+    transition: 0.2s; text-transform: uppercase;
+  }
+  .start-btn:hover { transform: scale(1.04); box-shadow: 0 0 35px rgba(245, 158, 11, 0.9); }
+
+  .overlay-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(9, 13, 22, 0.94); z-index: 20; }
+  .card { background: #1e293b; border: 2px solid #334155; padding: 24px; border-radius: 12px; width: 420px; text-align: center; }
   .bind-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 8px 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #334155; }
   .bind-label { font-size: 14px; color: #cbd5e1; font-weight: 600; }
-  .bind-btn { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 6px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; min-width: 110px; text-align: center; }
-  .bind-btn.listening { background: #f59e0b; color: #000; border-color: #fbbf24; }
+  .bind-btn { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 6px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; min-width: 110px; }
+  .bind-btn.listening { background: #f59e0b; color: #000; }
+  .btn { width: 100%; padding: 12px; margin: 6px 0; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+  .btn-br { background: #f59e0b; color: #000; }
+  .btn-reset { background: #dc2626; color: white; font-size: 13px; }
 
   #hud { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
   .hud-top-left { position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.65); padding: 12px 18px; border-radius: 8px; border-left: 4px solid #10b981; }
@@ -33,127 +84,215 @@
   .stat-box { background: rgba(0,0,0,0.75); padding: 10px 14px; border-radius: 8px; font-size: 16px; font-weight: bold; border: 1px solid #334155; }
   .stat-box span { color: #f59e0b; }
   #kill-feed { position: absolute; top: 75px; right: 20px; text-align: right; font-size: 13px; color: #fca5a5; font-weight: bold; text-shadow: 1px 1px 2px #000; }
-
   .hud-bottom-right { position: absolute; bottom: 25px; right: 25px; background: rgba(0,0,0,0.82); padding: 14px 20px; border-radius: 12px; border: 2px solid #f59e0b; text-align: right; pointer-events: auto; }
   .gun-name { font-size: 14px; color: #f59e0b; font-weight: bold; letter-spacing: 1px; }
   .ammo-count { font-size: 26px; font-weight: bold; margin: 2px 0 8px 0; }
   .hud-action-row { display: flex; gap: 8px; justify-content: flex-end; }
-  .hud-btn { padding: 8px 14px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; color: white; transition: 0.15s; }
-  .hud-btn:active { transform: scale(0.95); }
+  .hud-btn { padding: 8px 14px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; color: white; }
   .btn-reload { background: #dc2626; border: 1px solid #f87171; }
   .btn-switch { background: #2563eb; border: 1px solid #60a5fa; }
-
   .hud-bottom-left { position: absolute; bottom: 20px; left: 20px; color: #cbd5e1; font-size: 12px; background: rgba(0,0,0,0.65); padding: 10px 14px; border-radius: 6px; border: 1px solid #334155; }
   #exit-btn { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); pointer-events: auto; background: rgba(220, 38, 38, 0.85); color: white; border: none; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-weight: bold; }
   #end-title { font-size: 72px; font-weight: 900; letter-spacing: 4px; margin-bottom: 10px; }
   .booyah-text { color: #fbbf24; text-shadow: 0 0 30px #f59e0b; }
   .defeat-text { color: #ef4444; text-shadow: 0 0 30px #dc2626; }
-  canvas { display: block; background: #1e293b; cursor: crosshair; }
+  #gameCanvas { display: block; background: #1e293b; cursor: crosshair; }
 </style>
 </head>
 <body>
 
-<div id="lobby-screen" class="screen">
-  <h1>GK BATTLEGROUND 2D</h1>
-  <p class="subtitle">ARMY COMMANDO & MOUNTAIN EDITION</p>
-  <div class="card">
-    <label style="color:#cbd5e1; font-size:14px;">ENTER SOLDIER NAME</label>
-    <input type="text" id="player-name" value="GK_Khalid" maxlength="14">
-    <button class="btn btn-br" onclick="startGame('BR')">🔥 BR Mode (Battle Royale)</button>
-    <button class="btn btn-tr" onclick="startGame('TRAINING')">🎯 Training Mode</button>
-    <button class="btn btn-set" onclick="openSettings()">⚙️ Custom Controls & Keybinds</button>
-  </div>
-</div>
-
-<div id="settings-screen" class="screen hidden">
-  <h1>CUSTOM KEYBINDS</h1>
-  <p class="subtitle">Click any button below, then press your desired key</p>
-  <div class="card">
-    <div class="bind-row"><span class="bind-label">Move Left</span><button class="bind-btn" id="btn-left" onclick="listenKey('left', this)">A</button></div>
-    <div class="bind-row"><span class="bind-label">Move Right</span><button class="bind-btn" id="btn-right" onclick="listenKey('right', this)">D</button></div>
-    <div class="bind-row"><span class="bind-label">Jetpack Fly</span><button class="bind-btn" id="btn-fly" onclick="listenKey('fly', this)">W</button></div>
-    <div class="bind-row"><span class="bind-label">Throw Grenade</span><button class="bind-btn" id="btn-nade" onclick="listenKey('nade', this)">G</button></div>
-    <div class="bind-row"><span class="bind-label">Deploy Shield</span><button class="bind-btn" id="btn-shield" onclick="listenKey('shield', this)">E</button></div>
-    <div class="bind-row"><span class="bind-label">Switch Gun</span><button class="bind-btn" id="btn-switch" onclick="listenKey('switch', this)">Q</button></div>
-    <div class="bind-row"><span class="bind-label">Reload Gun</span><button class="bind-btn" id="btn-reload" onclick="listenKey('reload', this)">R</button></div>
-    <div class="bind-row">
-      <span class="bind-label">Shoot Button</span>
-      <select id="ctrl-fire" style="width:130px; margin:0; padding:6px; font-size:13px;">
-        <option value="MOUSE">Left Click</option>
-        <option value="SPACE">Spacebar</option>
-      </select>
+<div id="lobby-screen">
+  <div class="lobby-top">
+    <div class="player-badge">
+      <div class="avatar-box">GK</div>
+      <div>
+        <input type="text" id="player-name" class="name-input" value="GK_Khalid" maxlength="14" title="Click to edit name">
+        <div class="rank-tag">⭐ COMMANDO RANK • LVL <span id="player-lvl">1</span></div>
+      </div>
     </div>
-    <button class="btn btn-reset" onclick="resetKeybinds()">Reset Default Keys</button>
-    <button class="btn btn-br" onclick="closeSettings()">Save & Back</button>
-  </div>
-</div>
-
-<div id="end-screen" class="screen hidden">
-  <div id="end-title">BOOYAH!</div>
-  <p id="end-stats" style="font-size: 22px; margin-bottom: 25px; color: #e2e8f0;"></p>
-  <div class="card">
-    <button class="btn btn-br" onclick="returnLobby()">Return to Lobby</button>
-  </div>
-</div>
-
-<div id="hud" class="hidden">
-  <div class="hud-top-left">
-    <div id="hud-name" style="font-weight:bold; font-size:16px;">GK_Khalid</div>
-    <div class="bar-bg"><div id="hp-bar"></div></div>
-    <div id="hp-text" style="font-size:11px; margin-top:3px; color:#a7f3d0;">HP: 200 / 200</div>
-    <div class="bar-bg" style="height:8px; margin-top:6px;"><div id="fuel-bar"></div></div>
-    <div style="font-size:10px; margin-top:2px; color:#fde047;">JETPACK FUEL</div>
-  </div>
-  <button id="exit-btn" onclick="returnLobby()">Exit Match</button>
-  <div class="hud-top-right">
-    <div class="stat-box">ALIVE: <span id="alive-count">8</span></div>
-    <div class="stat-box">KILLS: <span id="kill-count">0</span></div>
-    <div class="stat-box">💣 <span id="nade-count">5</span></div>
-    <div class="stat-box">🛡️ <span id="shield-count">3</span></div>
-  </div>
-  <div id="kill-feed"></div>
-  <div class="hud-bottom-left" id="controls-hint"></div>
-  <div class="hud-bottom-right">
-    <div class="gun-name" id="gun-label">M4A1 - ASSAULT RIFLE</div>
-    <div class="ammo-count"><span id="ammo-mag">30</span> / <span id="ammo-res">∞</span></div>
-    <div id="reload-msg" style="color:#f87171; font-size:12px; height:16px;"></div>
-    <div class="hud-action-row">
-      <button class="hud-btn btn-switch" onclick="switchGun()">🔫 SWITCH GUN</button>
-      <button class="hud-btn btn-reload" onclick="reloadGun()">🔄 RELOAD</button>
+    <div class="game-logo">
+      <h1>GK BATTLEGROUND 2D</h1>
+      <span>TACTICAL JETPACK EDITION</span>
+    </div>
+    <div>
+      <button class="icon-btn" onclick="openSettings()">⚙️ CONTROLS & KEYBINDS</button>
     </div>
   </div>
-</div>
 
-<canvas id="gameCanvas"></canvas>
+  <div class="lobby-main">
+    <div class="lobby-left">
+      <div class="panel-box">
+        <div class="panel-title">🏆 CAREER RECORD</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val" id="stat-booyah">0</div>
+            <div class="stat-lbl">BOOYAH! WINS</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-kills">0</div>
+            <div class="stat-lbl">TOTAL KILLS</div>
+          </div>
+        </div>
+      </div>
 
-<script>
+      <div class="panel-box">
+        <div class="panel-title">🔫 ARMORY (SELECT PRIMARY GUN)</div>
+        <div class="gun-option active" id="opt-M4A1" onclick="selectLobbyGun('M4A1')">
+          <div><b>M4A1 RIFLE</b><small>Balanced Fire Rate • 30 Ammo</small></div>
+          <span>EQUIPPED</span>
+        </div>
+MP40 COBRAUltra Fast Rush SMG • 25 Ammo
+SELECT
+
+
+AWM SNIPER1-Shot High Damage • 5 Ammo
+SELECT
+
+
+ARMY CAMO JETPACK UNIT
+🔥 BR MODE (BATTLE ROYALE)
+8 Soldiers • Mountain Hills & Stealth Bushes • Last Survivor Wins BOOYAH!
+🎯 TRAINING GROUND
+Unlimited Grenades & Shields • Practice Jetpack & Aim on Target Dummies
+▶ START
+
+
+CUSTOM KEYBINDS
+Click any button below, then press your desired key
+Move LeftA
+Move RightD
+Jetpack FlyW
+Throw GrenadeG
+Deploy ShieldE
+Switch GunQ
+Reload GunR
+
+Shoot Button
+
+Left Click
+Spacebar
+
+
+Reset Default Keys
+Save & Back
+
+BOOYAH!
+Return to Lobby
+
+GK_Khalid
+
+HP: 200 / 200
+
+JETPACK FUEL
+
+Exit Match
+
+ALIVE: 8
+KILLS: 0
+💣 5
+🛡️ 3
+
+
+
+
+M4A1 - ASSAULT RIFLE
+30 / ∞
+
+
+🔫 SWITCH GUN
+🔄 RELOAD
+
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
-
+const lobbyCanvas = document.getElementById("lobby-canvas");
+const lctx = lobbyCanvas.getContext("2d");
+let careerStats = { booyahs: 0, kills: 0 };
+let selectedLobbyMode = "BR";
+let selectedLobbyGun = "M4A1";
+let lobbyAnimTick = 0;
+function updateCareerUI() {
+document.getElementById("stat-booyah").innerText = careerStats.booyahs;
+document.getElementById("stat-kills").innerText = careerStats.kills;
+document.getElementById("player-lvl").innerText = 1 + Math.floor(careerStats.kills / 3);
+}
+function selectLobbyMode(mode) {
+selectedLobbyMode = mode;
+document.getElementById("mode-BR").classList.toggle("selected", mode === "BR");
+document.getElementById("mode-TRAINING").classList.toggle("selected", mode === "TRAINING");
+}
+function selectLobbyGun(gun) {
+selectedLobbyGun = gun;
+const guns = new Array("M4A1", "MP40", "AWM");
+for (let g of guns) {
+let el = document.getElementById("opt-" + g);
+el.classList.toggle("active", g === gun);
+el.querySelector("span").innerText = g === gun ? "EQUIPPED" : "SELECT";
+}
+}
+function launchSelectedMatch() {
+startGame(selectedLobbyMode);
+}
+function renderLobbyCharacter() {
+if (!document.getElementById("lobby-screen").classList.contains("hidden")) {
+lobbyAnimTick += 0.05;
+let breath = Math.sin(lobbyAnimTick) * 3;
+lctx.clearRect(0, 0, lobbyCanvas.width, lobbyCanvas.height);
+lctx.save();
+lctx.translate(130, 165 + breath);
+lctx.scale(2.1, 2.1);
+lctx.fillStyle = "#374151"; lctx.fillRect(-20, -6, 10, 26);
+lctx.fillStyle = "#f59e0b"; lctx.fillRect(-18, -3, 6, 8);
+lctx.fillStyle = "#111827";
+lctx.fillRect(-13, 19 - breath * 0.4, 9, 10);
+lctx.fillRect(4, 19 - breath * 0.4, 9, 10);
+lctx.fillStyle = "#3f6212"; lctx.beginPath(); lctx.roundRect(-14, 0, 28, 20, 6); lctx.fill();
+lctx.strokeStyle = "#000"; lctx.lineWidth = 1.5; lctx.stroke();
+lctx.fillStyle = "#1a2e05"; lctx.fillRect(-10, 4, 8, 6); lctx.fillRect(3, 10, 9, 6);
+lctx.fillStyle = "#1f2937"; lctx.fillRect(-14, 13, 28, 4);
+lctx.fillStyle = "#fcd34d";
+lctx.beginPath(); lctx.arc(0, -13, 17, 0, Math.PI * 2); lctx.fill(); lctx.stroke();
+lctx.fillStyle = "#365314";
+lctx.beginPath(); lctx.arc(0, -15, 18, Math.PI, 0); lctx.fill(); lctx.stroke();
+lctx.fillStyle = "#0f172a"; lctx.fillRect(-9, -18, 22, 8);
+lctx.fillStyle = "#38bdf8"; lctx.fillRect(-7, -16, 8, 5); lctx.fillRect(3, -16, 8, 5);
+lctx.save();
+lctx.translate(0, 8);
+lctx.rotate(-0.15);
+lctx.fillStyle = selectedLobbyGun === "AWM" ? "#14532d" : (selectedLobbyGun === "MP40" ? "#b45309" : "#1f2937");
+lctx.fillRect(3, -4, selectedLobbyGun === "AWM" ? 42 : 30, 7);
+lctx.fillStyle = "#fcd34d";
+lctx.beginPath(); lctx.arc(12, 2, 5, 0, Math.PI * 2); lctx.fill();
+lctx.beginPath(); lctx.arc(22, 2, 5, 0, Math.PI * 2); lctx.fill();
+lctx.restore();
+lctx.restore();
+}
+requestAnimationFrame(renderLobbyCharacter);
+}
+renderLobbyCharacter();
 let keybinds = {
-  left: "KeyA", right: "KeyD", fly: "KeyW",
-  nade: "KeyG", shield: "KeyE", switch: "KeyQ",
-  reload: "KeyR", fire: "MOUSE", speed: 5.5
+left: "KeyA", right: "KeyD", fly: "KeyW",
+nade: "KeyG", shield: "KeyE", switch: "KeyQ",
+reload: "KeyR", fire: "MOUSE", speed: 5.5
 };
 let listeningAction = null;
 let listeningBtn = null;
-
 function formatKeyName(code) {
-  return code.replace("Key", "").replace("Arrow", "Arrow ");
+return code.replace("Key", "").replace("Arrow", "Arrow ");
 }
 function listenKey(action, btnEl) {
-  if (listeningBtn) listeningBtn.classList.remove("listening");
-  listeningAction = action; listeningBtn = btnEl;
-  btnEl.innerText = "Press key..."; btnEl.classList.add("listening");
+if (listeningBtn) listeningBtn.classList.remove("listening");
+listeningAction = action; listeningBtn = btnEl;
+btnEl.innerText = "Press key..."; btnEl.classList.add("listening");
 }
 function resetKeybinds() {
-  keybinds = {
-    left: "KeyA", right: "KeyD", fly: "KeyW",
-    nade: "KeyG", shield: "KeyE", switch: "KeyQ",
-    reload: "KeyR", fire: "MOUSE", speed: 5.5
-  };
+keybinds = {
+left: "KeyA", right: "KeyD", fly: "KeyW",
+nade: "KeyG", shield: "KeyE", switch: "KeyQ",
+reload: "KeyR", fire: "MOUSE", speed: 5.5
+};
 document.getElementById("ctrl-fire").value = "MOUSE";
 refreshSettingsUI();
 }
@@ -207,24 +346,23 @@ if (e.code === "Space" && keybinds.fire === "SPACE") mouse.down = false;
 });
 window.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
 window.addEventListener("mousedown", e => {
-if (e.target.tagName === "BUTTON") return;
+if (e.target.tagName === "BUTTON" || e.target.tagName === "INPUT") return;
 if (keybinds.fire === "MOUSE" && gameRunning) mouse.down = true;
 });
 window.addEventListener("mouseup", () => { if (keybinds.fire === "MOUSE") mouse.down = false; });
 function openSettings() {
 refreshSettingsUI();
-document.getElementById("lobby-screen").classList.add("hidden");
 document.getElementById("settings-screen").classList.remove("hidden");
 }
 function closeSettings() {
 listeningAction = null;
 keybinds.fire = document.getElementById("ctrl-fire").value;
 document.getElementById("settings-screen").classList.add("hidden");
-document.getElementById("lobby-screen").classList.remove("hidden");
 }
 function returnLobby() {
 gameRunning = false;
 cancelAnimationFrame(animationId);
+updateCareerUI();
 document.getElementById("hud").classList.add("hidden");
 document.getElementById("end-screen").classList.add("hidden");
 document.getElementById("lobby-screen").classList.remove("hidden");
@@ -250,13 +388,9 @@ mountains = new Array(
 { x: 1680, y: 620, w: 230, h: 45, isHill: true }
 );
 bushes = new Array(
-{ x: 340, y: 740, r: 46 },
-{ x: 760, y: WORLD_H - 70, r: 52 },
-{ x: 1290, y: 600, r: 48 },
-{ x: 1800, y: WORLD_H - 70, r: 52 },
-{ x: 2200, y: 680, r: 46 },
-{ x: 1020, y: 980, r: 44 },
-{ x: 1560, y: 980, r: 44 }
+{ x: 340, y: 740, r: 46 }, { x: 760, y: WORLD_H - 70, r: 52 },
+{ x: 1290, y: 600, r: 48 }, { x: 1800, y: WORLD_H - 70, r: 52 },
+{ x: 2200, y: 680, r: 46 }, { x: 1020, y: 980, r: 44 }, { x: 1560, y: 980, r: 44 }
 );
 }
 function isInsideBush(ent) {
@@ -264,6 +398,19 @@ for (let b of bushes) {
 if (Math.hypot(ent.x - b.x, (ent.y + 15) - b.y) < b.r) return true;
 }
 return false;
+}
+function applyGunStats(gunName) {
+player.gun = gunName;
+if (gunName === "AWM") {
+player.maxAmmo = 5; player.ammo = 5;
+document.getElementById("gun-label").innerText = "AWM - HEAVY SNIPER";
+} else if (gunName === "MP40") {
+player.maxAmmo = 25; player.ammo = 25;
+document.getElementById("gun-label").innerText = "MP40 - COBRA SMG";
+} else {
+player.maxAmmo = 30; player.ammo = 30;
+document.getElementById("gun-label").innerText = "M4A1 - ASSAULT RIFLE";
+}
 }
 function startGame(mode) {
 gameMode = mode;
@@ -279,21 +426,17 @@ document.getElementById("controls-hint").innerText =
 player = {
 x: 1300, y: 520, vx: 0, vy: 0,
 hp: 200, maxHp: 200, fuel: 100, maxFuel: 100,
-name: pName, kills: 0, gun: "M4A1", ammo: 30, maxAmmo: 30,
+name: pName, kills: 0, gun: selectedLobbyGun, ammo: 30, maxAmmo: 30,
 nades: 5, shields: 3, reloading: false, lastShot: 0, angle: 0, flying: false, onGround: false
 };
+applyGunStats(selectedLobbyGun);
 bullets = new Array(); grenades = new Array(); explosions = new Array();
 shields = new Array(); enemies = new Array(); medkits = new Array();
 buildMountainMap();
 if (mode === "BR") {
 const botSpawns = new Array(
-{ x: 280, y: 670 },
-{ x: 680, y: 1150 },
-{ x: 750, y: 550 },
-{ x: 1120, y: 710 },
-{ x: 1780, y: 550 },
-{ x: 1850, y: 1150 },
-{ x: 2200, y: 610 }
+{ x: 280, y: 670 }, { x: 680, y: 1150 }, { x: 750, y: 550 },
+{ x: 1120, y: 710 }, { x: 1780, y: 550 }, { x: 1850, y: 1150 }, { x: 2200, y: 610 }
 );
 for (let i = 0; i < 7; i++) {
 enemies.push({
@@ -325,13 +468,9 @@ gameLoop();
 }
 function switchGun() {
 if (player.reloading) return;
-if (player.gun === "M4A1") {
-player.gun = "AWM"; player.maxAmmo = 5; player.ammo = 5;
-document.getElementById("gun-label").innerText = "AWM - HEAVY SNIPER";
-} else {
-player.gun = "M4A1"; player.maxAmmo = 30; player.ammo = 30;
-document.getElementById("gun-label").innerText = "M4A1 - ASSAULT RIFLE";
-}
+if (player.gun === "M4A1") applyGunStats("MP40");
+else if (player.gun === "MP40") applyGunStats("AWM");
+else applyGunStats("M4A1");
 updateHUD();
 }
 function throwGrenade() {
@@ -372,6 +511,10 @@ owner: owner, dmg: dmg, life: 80
 function endGame(won) {
 gameRunning = false;
 cancelAnimationFrame(animationId);
+if (gameMode === "BR") {
+careerStats.kills += player.kills;
+if (won) careerStats.booyahs++;
+}
 document.getElementById("hud").classList.add("hidden");
 const endScreen = document.getElementById("end-screen");
 const endTitle = document.getElementById("end-title");
@@ -380,7 +523,7 @@ endTitle.innerText = "BOOYAH!"; endTitle.className = "booyah-text";
 } else {
 endTitle.innerText = "DEFEAT!"; endTitle.className = "defeat-text";
 }
-document.getElementById("end-stats").innerText = "Soldier: " + player.name + " | Total Kills: " + player.kills;
+document.getElementById("end-stats").innerText = "Soldier: " + player.name + " | Match Kills: " + player.kills;
 endScreen.classList.remove("hidden");
 }
 function updateHUD() {
@@ -394,9 +537,7 @@ document.getElementById("nade-count").innerText = player.nades;
 document.getElementById("shield-count").innerText = player.shields;
 }
 function applyPhysics(ent) {
-const halfW = 17;
-const topH = 30;
-const botH = 29;
+const halfW = 17, topH = 30, botH = 29;
 ent.x += ent.vx;
 if (ent.x < 30) ent.x = 30;
 if (ent.x > WORLD_W - 30) ent.x = WORLD_W - 30;
@@ -445,34 +586,27 @@ ctx.beginPath(); ctx.moveTo(jpX, 20); ctx.lineTo(jpX + 10, 20);
 ctx.lineTo(jpX + 5, 42 + Math.random() * 12); ctx.fill();
 }
 ctx.fillStyle = "#111827";
-ctx.fillRect(-13, 19, 9, 10);
-ctx.fillRect(4, 19, 9, 10);
+ctx.fillRect(-13, 19, 9, 10); ctx.fillRect(4, 19, 9, 10);
 ctx.fillStyle = isPlayer ? "#3f6212" : "#4d7c0f";
 ctx.beginPath(); ctx.roundRect(-14, 0, 28, 20, 6); ctx.fill();
 ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
-ctx.fillStyle = "#1a2e05";
-ctx.fillRect(-10, 4, 8, 6);
-ctx.fillRect(3, 10, 9, 6);
-ctx.fillStyle = "#854d0e";
-ctx.fillRect(-2, 3, 6, 5);
-ctx.fillStyle = "#1f2937";
-ctx.fillRect(-14, 13, 28, 4);
+ctx.fillStyle = "#1a2e05"; ctx.fillRect(-10, 4, 8, 6); ctx.fillRect(3, 10, 9, 6);
+ctx.fillStyle = "#854d0e"; ctx.fillRect(-2, 3, 6, 5);
+ctx.fillStyle = "#1f2937"; ctx.fillRect(-14, 13, 28, 4);
 ctx.fillStyle = "#fcd34d";
 ctx.beginPath(); ctx.arc(0, -13, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.fillStyle = isPlayer ? "#365314" : "#7f1d1d";
 ctx.beginPath(); ctx.arc(0, -15, 18, Math.PI, 0); ctx.fill(); ctx.stroke();
-ctx.fillStyle = "#1a2e05";
-ctx.fillRect(-8, -26, 10, 6);
+ctx.fillStyle = "#1a2e05"; ctx.fillRect(-8, -26, 10, 6);
 let eyeShift = facingLeft ? -5 : 5;
 ctx.fillStyle = "#0f172a"; ctx.fillRect(-11 + eyeShift * 0.4, -18, 22, 8);
 ctx.fillStyle = isPlayer ? "#38bdf8" : "#f87171";
-ctx.fillRect(-9 + eyeShift * 0.4, -16, 8, 5);
-ctx.fillRect(1 + eyeShift * 0.4, -16, 8, 5);
+ctx.fillRect(-9 + eyeShift * 0.4, -16, 8, 5); ctx.fillRect(1 + eyeShift * 0.4, -16, 8, 5);
 ctx.save();
 ctx.translate(0, 8); ctx.rotate(ent.angle);
-ctx.fillStyle = (isPlayer && player.gun === "AWM") ? "#14532d" : "#1f2937";
-ctx.fillRect(3, -4, (isPlayer && player.gun === "AWM") ? 42 : 32, 7);
-ctx.fillStyle = "#000"; ctx.fillRect(30, -3, 9, 5);
+ctx.fillStyle = (isPlayer && player.gun === "AWM") ? "#14532d" : ((isPlayer && player.gun === "MP40") ? "#b45309" : "#1f2937");
+ctx.fillRect(3, -4, (isPlayer && player.gun === "AWM") ? 42 : 30, 7);
+ctx.fillStyle = "#000"; ctx.fillRect(28, -3, 9, 5);
 ctx.fillStyle = "#fcd34d";
 ctx.beginPath(); ctx.arc(12, 2, 5, 0, Math.PI * 2); ctx.fill();
 ctx.beginPath(); ctx.arc(23, 2, 5, 0, Math.PI * 2); ctx.fill();
@@ -497,8 +631,8 @@ applyPhysics(player);
 updateHUD();
 player.angle = Math.atan2(mouse.y - canvas.height / 2, mouse.x - canvas.width / 2);
 let now = Date.now();
-let fireRate = player.gun === "AWM" ? 650 : 135;
-let dmg = player.gun === "AWM" ? 160 : 38;
+let fireRate = player.gun === "AWM" ? 650 : (player.gun === "MP40" ? 85 : 135);
+let dmg = player.gun === "AWM" ? 160 : (player.gun === "MP40" ? 26 : 38);
 let bSpeed = player.gun === "AWM" ? 25 : 17;
 if (mouse.down && !player.reloading && player.ammo > 0 && now - player.lastShot > fireRate) {
 shootBullet(player.x, player.y, player.angle, "player", dmg, bSpeed);
@@ -541,20 +675,15 @@ let playerHidden = isInsideBush(player);
 enemies.forEach((en, idx) => {
 if (en.isDummy) { applyPhysics(en); return; }
 en.aiTimer++;
-let target = null;
-let minDist = 750;
+let target = null, minDist = 750;
 let distPlayer = Math.hypot(player.x - en.x, player.y - en.y);
 if ((!playerHidden && distPlayer < minDist) || distPlayer < 130) {
-minDist = distPlayer;
-target = player;
+minDist = distPlayer; target = player;
 }
 enemies.forEach((otherEn, otherIdx) => {
 if (idx !== otherIdx && !otherEn.isDummy && !isInsideBush(otherEn)) {
 let d = Math.hypot(otherEn.x - en.x, otherEn.y - en.y);
-if (d < minDist) {
-minDist = d;
-target = otherEn;
-}
+if (d < minDist) { minDist = d; target = otherEn; }
 }
 });
 if (target) {
@@ -626,10 +755,8 @@ ctx.clearRect(0, 0, canvas.width, canvas.height);
 ctx.save();
 ctx.translate(canvas.width / 2 - player.x, canvas.height / 2 - player.y);
 let skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
-skyGrad.addColorStop(0, "#090d16");
-skyGrad.addColorStop(1, "#1e293b");
-ctx.fillStyle = skyGrad;
-ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+skyGrad.addColorStop(0, "#090d16"); skyGrad.addColorStop(1, "#1e293b");
+ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 ctx.fillStyle = "#131c2e";
 ctx.beginPath();
 ctx.moveTo(0, WORLD_H);
@@ -647,18 +774,15 @@ ctx.fillStyle = "#334155";
 ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - 35, m.y + m.h); ctx.lineTo(m.x, m.y + m.h); ctx.fill();
 ctx.beginPath(); ctx.moveTo(m.x + m.w, m.y); ctx.lineTo(m.x + m.w + 35, m.y + m.h); ctx.lineTo(m.x + m.w, m.y + m.h); ctx.fill();
 }
-ctx.fillStyle = "#15803d";
-ctx.fillRect(m.x, m.y, m.w, 10);
-ctx.fillStyle = "#22c55e";
-ctx.fillRect(m.x, m.y, m.w, 4);
+ctx.fillStyle = "#15803d"; ctx.fillRect(m.x, m.y, m.w, 10);
+ctx.fillStyle = "#22c55e"; ctx.fillRect(m.x, m.y, m.w, 4);
 });
 medkits.forEach(m => {
 ctx.fillStyle = "#ffffff";
 ctx.beginPath(); ctx.roundRect(m.x - 18, m.y - 16, 36, 32, 6); ctx.fill();
 ctx.strokeStyle = "#10b981"; ctx.lineWidth = 3; ctx.stroke();
 ctx.fillStyle = "#ef4444";
-ctx.fillRect(m.x - 4, m.y - 11, 8, 22);
-ctx.fillRect(m.x - 11, m.y - 4, 22, 8);
+ctx.fillRect(m.x - 4, m.y - 11, 8, 22); ctx.fillRect(m.x - 11, m.y - 4, 22, 8);
 });
 shields.forEach(s => {
 ctx.fillStyle = "rgba(56, 189, 248, 0.75)"; ctx.fillRect(s.x - 7, s.y - 40, 14, 80);
@@ -697,3 +821,4 @@ animationId = requestAnimationFrame(gameLoop);
 </script>
 </body>
 </html>
+
