@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>GK Battleground 2D - Pro Lobby Edition</title>
+<title>GK Battleground 2D - Pro Lobby & Mountain Edition</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
   body { background: #090d16; color: white; overflow: hidden; height: 100vh; }
@@ -793,7 +793,8 @@ drawArmySoldier(player, true);
 bushes.forEach(b => {
 ctx.fillStyle = "rgba(21, 128, 61, 0.88)";
 ctx.beginPath();
-ctx.arc(b.x - 20, b.y - 14, 24, 0, Math.PI * 2);
+ctx
+.arc(b.x - 20, b.y - 14, 24, 0, Math.PI * 2);
 ctx.arc(b.x + 20, b.y - 14, 24, 0, Math.PI * 2);
 ctx.arc(b.x, b.y - 26, 28, 0, Math.PI * 2);
 ctx.fill();
@@ -821,4 +822,3 @@ animationId = requestAnimationFrame(gameLoop);
 </script>
 </body>
 </html>
-
