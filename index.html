@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>GK Battleground 2D - Mountain & Army Edition v7.0</title>
+<title>GK Battleground 2D - Army & Mountain Edition</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
   body { background: #0c1421; color: white; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
@@ -34,7 +34,6 @@
   .stat-box span { color: #f59e0b; }
   #kill-feed { position: absolute; top: 75px; right: 20px; text-align: right; font-size: 13px; color: #fca5a5; font-weight: bold; text-shadow: 1px 1px 2px #000; }
 
-  /* Bottom Right Weapon & Action Buttons */
   .hud-bottom-right { position: absolute; bottom: 25px; right: 25px; background: rgba(0,0,0,0.82); padding: 14px 20px; border-radius: 12px; border: 2px solid #f59e0b; text-align: right; pointer-events: auto; }
   .gun-name { font-size: 14px; color: #f59e0b; font-weight: bold; letter-spacing: 1px; }
   .ammo-count { font-size: 26px; font-weight: bold; margin: 2px 0 8px 0; }
@@ -56,7 +55,7 @@
 
 <div id="lobby-screen" class="screen">
   <h1>GK BATTLEGROUND 2D</h1>
-  <p class="subtitle">ARMY COMMANDO & MOUNTAIN EDITION v7.0</p>
+  <p class="subtitle">ARMY COMMANDO & MOUNTAIN EDITION</p>
   <div class="card">
     <label style="color:#cbd5e1; font-size:14px;">ENTER SOLDIER NAME</label>
     <input type="text" id="player-name" value="GK_Khalid" maxlength="14">
@@ -153,8 +152,8 @@ function resetKeybinds() {
   keybinds = {
     left: "KeyA", right: "KeyD", fly: "KeyW",
     nade: "KeyG", shield: "KeyE", switch: "KeyQ",
-reload: "KeyR", fire: "MOUSE", speed: 5.5
-};
+    reload: "KeyR", fire: "MOUSE", speed: 5.5
+  };
 document.getElementById("ctrl-fire").value = "MOUSE";
 refreshSettingsUI();
 }
@@ -235,28 +234,21 @@ const feed = document.getElementById("kill-feed");
 feed.innerText = msg;
 setTimeout(() => { if (feed.innerText === msg) feed.innerText = ""; }, 3000);
 }
-// Mountain Hills & Hiding Bushes Map Builder
 function buildMountainMap() {
 mountains = new Array(
-// Ground Valley Base
 { x: 0, y: WORLD_H - 70, w: WORLD_W, h: 70, isHill: false },
-// Left Stepped Mountain Peak
 { x: 120, y: 1040, w: 460, h: 190, isHill: true },
 { x: 200, y: 880, w: 300, h: 160, isHill: true },
 { x: 260, y: 740, w: 170, h: 140, isHill: true },
-// Center High Ridge Mountain
 { x: 960, y: 980, w: 680, h: 250, isHill: true },
 { x: 1080, y: 780, w: 440, h: 200, isHill: true },
 { x: 1180, y: 600, w: 240, h: 180, isHill: true },
-// Right Twin Mountain Peak
 { x: 1950, y: 1020, w: 500, h: 210, isHill: true },
 { x: 2040, y: 840, w: 320, h: 180, isHill: true },
 { x: 2110, y: 680, w: 180, h: 160, isHill: true },
-// Floating Rock Cliffs
 { x: 650, y: 620, w: 230, h: 45, isHill: true },
 { x: 1680, y: 620, w: 230, h: 45, isHill: true }
 );
-// Stealth Bushes for Hiding!
 bushes = new Array(
 { x: 340, y: 740, r: 46 },
 { x: 760, y: WORLD_H - 70, r: 52 },
@@ -294,15 +286,14 @@ bullets = new Array(); grenades = new Array(); explosions = new Array();
 shields = new Array(); enemies = new Array(); medkits = new Array();
 buildMountainMap();
 if (mode === "BR") {
-// 7 Bots spread across 7 completely different locations on the map!
 const botSpawns = new Array(
-{ x: 280, y: 670 },   // Far Left Mountain Top
-{ x: 680, y: 1150 },  // Left Valley Floor
-{ x: 750, y: 550 },   // Left Floating Cliff
-{ x: 1120, y: 710 },  // Center Mid Ridge
-{ x: 1780, y: 550 },  // Right Floating Cliff
-{ x: 1850, y: 1150 }, // Right Valley Floor
-{ x: 2200, y: 610 }   // Far Right Mountain Peak
+{ x: 280, y: 670 },
+{ x: 680, y: 1150 },
+{ x: 750, y: 550 },
+{ x: 1120, y: 710 },
+{ x: 1780, y: 550 },
+{ x: 1850, y: 1150 },
+{ x: 2200, y: 610 }
 );
 for (let i = 0; i < 7; i++) {
 enemies.push({
@@ -311,7 +302,6 @@ hp: 160, maxHp: 160, name: botNames[i], isDummy: false,
 lastShot: 0, angle: 0, flying: false, aiTimer: i * 25, moveDir: i % 2 === 0 ? 1 : -1
 });
 }
-// Bigger Medkits placed across hills & valleys
 medkits = new Array(
 { x: 340, y: 710 }, { x: 760, y: WORLD_H - 95 },
 { x: 1300, y: 570 }, { x: 1800, y: WORLD_H - 95 }, { x: 2200, y: 650 }
@@ -403,7 +393,6 @@ document.getElementById("ammo-mag").innerText = player.ammo;
 document.getElementById("nade-count").innerText = player.nades;
 document.getElementById("shield-count").innerText = player.shields;
 }
-// Solid 4-Way Collision for Larger Soldiers
 function applyPhysics(ent) {
 const halfW = 17;
 const topH = 30;
@@ -433,14 +422,11 @@ ent.y = m.y + m.h + topH; ent.vy = 0;
 }
 }
 }
-// BIGGER ARMY COMMANDO SOLDIER RENDERER
 function drawArmySoldier(ent, isPlayer) {
 let hiddenInBush = isInsideBush(ent);
 ctx.save();
 ctx.translate(ent.x, ent.y);
-// Semi-transparent stealth effect when hiding inside a bush!
 if (hiddenInBush) ctx.globalAlpha = isPlayer ? 0.45 : 0.25;
-// Name & HP Bar
 ctx.fillStyle = isPlayer ? "#fbbf24" : "#ffffff";
 ctx.font = "bold 14px Arial";
 ctx.textAlign = "center";
@@ -450,7 +436,6 @@ ctx.fillStyle = "#334155"; ctx.fillRect(-24, -40, 48, 6);
 ctx.fillStyle = "#ef4444"; ctx.fillRect(-24, -40, 48 * (ent.hp / ent.maxHp), 6);
 }
 let facingLeft = Math.abs(ent.angle) > Math.PI / 2;
-// Heavy Military Jetpack
 let jpX = facingLeft ? 10 : -20;
 ctx.fillStyle = "#374151"; ctx.fillRect(jpX, -6, 10, 26);
 ctx.fillStyle = "#6b7280"; ctx.fillRect(jpX + 2, -4, 6, 10);
@@ -459,39 +444,30 @@ ctx.fillStyle = "#f97316";
 ctx.beginPath(); ctx.moveTo(jpX, 20); ctx.lineTo(jpX + 10, 20);
 ctx.lineTo(jpX + 5, 42 + Math.random() * 12); ctx.fill();
 }
-// Army Combat Boots
 ctx.fillStyle = "#111827";
 ctx.fillRect(-13, 19, 9, 10);
 ctx.fillRect(4, 19, 9, 10);
-// Army Camouflage Uniform Body (Olive Green + Camo Patches)
 ctx.fillStyle = isPlayer ? "#3f6212" : "#4d7c0f";
 ctx.beginPath(); ctx.roundRect(-14, 0, 28, 20, 6); ctx.fill();
 ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
-// Camo Spots on Uniform
 ctx.fillStyle = "#1a2e05";
 ctx.fillRect(-10, 4, 8, 6);
 ctx.fillRect(3, 10, 9, 6);
 ctx.fillStyle = "#854d0e";
 ctx.fillRect(-2, 3, 6, 5);
-// Tactical Vest Belt
 ctx.fillStyle = "#1f2937";
 ctx.fillRect(-14, 13, 28, 4);
-// Bigger Soldier Head
 ctx.fillStyle = "#fcd34d";
 ctx.beginPath(); ctx.arc(0, -13, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-// Army Camo Helmet
 ctx.fillStyle = isPlayer ? "#365314" : "#7f1d1d";
 ctx.beginPath(); ctx.arc(0, -15, 18, Math.PI, 0); ctx.fill(); ctx.stroke();
-// Camo patch on helmet
 ctx.fillStyle = "#1a2e05";
 ctx.fillRect(-8, -26, 10, 6);
-// Tactical Visor / Goggles
 let eyeShift = facingLeft ? -5 : 5;
 ctx.fillStyle = "#0f172a"; ctx.fillRect(-11 + eyeShift * 0.4, -18, 22, 8);
 ctx.fillStyle = isPlayer ? "#38bdf8" : "#f87171";
 ctx.fillRect(-9 + eyeShift * 0.4, -16, 8, 5);
 ctx.fillRect(1 + eyeShift * 0.4, -16, 8, 5);
-// Rotating Rifle & Soldier Hands
 ctx.save();
 ctx.translate(0, 8); ctx.rotate(ent.angle);
 ctx.fillStyle = (isPlayer && player.gun === "AWM") ? "#14532d" : "#1f2937";
@@ -529,7 +505,6 @@ shootBullet(player.x, player.y, player.angle, "player", dmg, bSpeed);
 player.ammo--; player.lastShot = now;
 if (player.ammo === 0) reloadGun();
 }
-// Grenades
 for (let i = grenades.length - 1; i >= 0; i--) {
 let g = grenades[i];
 g.vy += GRAVITY; g.x += g.vx; g.y += g.vy; g.timer--;
@@ -556,27 +531,23 @@ if (gameMode === "BR" && enemies.length === 0) return endGame(true);
 grenades.splice(i, 1);
 }
 }
-// Bigger Medkits Pickup
 for (let i = medkits.length - 1; i >= 0; i--) {
 if (Math.hypot(player.x - medkits[i].x, player.y - medkits[i].y) < 42 && player.hp < player.maxHp) {
 player.hp = Math.min(player.maxHp, player.hp + 75);
 medkits.splice(i, 1);
 }
 }
-// Smart Spread-Out Bot AI (Respects Bush Hiding & Fights Other Bots!)
 let playerHidden = isInsideBush(player);
 enemies.forEach((en, idx) => {
 if (en.isDummy) { applyPhysics(en); return; }
 en.aiTimer++;
 let target = null;
 let minDist = 750;
-// Bots only spot Player if Player is NOT hidden in a bush (unless very close)
 let distPlayer = Math.hypot(player.x - en.x, player.y - en.y);
 if ((!playerHidden && distPlayer < minDist) || distPlayer < 130) {
 minDist = distPlayer;
 target = player;
 }
-// Check other bots
 enemies.forEach((otherEn, otherIdx) => {
 if (idx !== otherIdx && !otherEn.isDummy && !isInsideBush(otherEn)) {
 let d = Math.hypot(otherEn.x - en.x, otherEn.y - en.y);
@@ -598,7 +569,6 @@ shootBullet(en.x, en.y, en.angle + (Math.random() - 0.5) * 0.22, en.name, 16, 16
 en.lastShot = now;
 }
 } else {
-// Patrol their own mountain sector
 if (en.aiTimer % 110 === 0) en.moveDir *= -1;
 en.vx = en.moveDir * 2.2;
 en.angle = en.moveDir > 0 ? 0 : Math.PI;
@@ -607,17 +577,123 @@ if (en.flying) en.vy = -5.0;
 }
 applyPhysics(en);
 });
-// Bullets Collision
 for (let i = bullets.length - 1; i >= 0; i--) {
 let b = bullets[i];
 b.x += b.vx; b.y += b.vy; b.life--;
 if (b.life <= 0) { bullets.splice(i, 1); continue; }
 let hitWall = false;
 for (let m of mountains) {
-if (b.x > m.x && b.x < m.x + m.w && b.y break; }
+if (b.x > m.x && b.x < m.x + m.w && b.y > m.y && b.y < m.y + m.h) { hitWall = true; break; }
 }
 for (let s = shields.length - 1; s >= 0; s--) {
-if (Math.abs(b.x - shields[s].x) < 14 && Math.abs(b.y - shields[s].y) < 40) 
+if (Math.abs(b.x - shields[s].x) < 14 && Math.abs(b.y - shields[s].y) < 40) {
+shields[s].hp -= 25;
+if (shields[s].hp <= 0) shields.splice(s, 1);
+hitWall = true; break;
+}
+}
+if (hitWall) { bullets.splice(i, 1); continue; }
+let bulletConsumed = false;
+for (let j = enemies.length - 1; j >= 0; j--) {
+let en = enemies[j];
+if (b.owner !== en.name && Math.abs(b.x - en.x) < 22 && Math.abs(b.y - en.y) < 30) {
+en.hp -= b.dmg; bullets.splice(i, 1); bulletConsumed = true;
+if (en.hp <= 0) {
+if (b.owner === "player") {
+player.kills++;
+showKillFeed("🔫 " + player.name + " killed " + en.name);
+} else {
+showKillFeed("⚔️ " + b.owner + " killed " + en.name);
+}
+if (en.isDummy) en.hp = en.maxHp;
+else enemies.splice(j, 1);
+if (gameMode === "BR" && enemies.length === 0) return endGame(true);
+}
+break;
+}
+}
+if (!bulletConsumed && b.owner !== "player") {
+if (Math.abs(b.x - player.x) < 20 && Math.abs(b.y - player.y) < 29) {
+bullets.splice(i, 1);
+if (gameMode === "BR") {
+player.hp -= b.dmg;
+if (player.hp <= 0) return endGame(false);
+}
+}
+}
+}
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+ctx.save();
+ctx.translate(canvas.width / 2 - player.x, canvas.height / 2 - player.y);
+let skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+skyGrad.addColorStop(0, "#090d16");
+skyGrad.addColorStop(1, "#1e293b");
+ctx.fillStyle = skyGrad;
+ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+ctx.fillStyle = "#131c2e";
+ctx.beginPath();
+ctx.moveTo(0, WORLD_H);
+ctx.lineTo(400, 450); ctx.lineTo(850, WORLD_H);
+ctx.lineTo(1350, 380); ctx.lineTo(1850, WORLD_H);
+ctx.lineTo(2250, 460); ctx.lineTo(2600, WORLD_H);
+ctx.fill();
+ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 6; ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
+mountains.forEach(m => {
+ctx.fillStyle = m.isHill ? "#334155" : "#1e293b";
+ctx.fillRect(m.x, m.y, m.w, m.h);
+ctx.strokeStyle = "#475569"; ctx.lineWidth = 2; ctx.strokeRect(m.x, m.y, m.w, m.h);
+if (m.isHill && m.h > 80) {
+ctx.fillStyle = "#334155";
+ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - 35, m.y + m.h); ctx.lineTo(m.x, m.y + m.h); ctx.fill();
+ctx.beginPath(); ctx.moveTo(m.x + m.w, m.y); ctx.lineTo(m.x + m.w + 35, m.y + m.h); ctx.lineTo(m.x + m.w, m.y + m.h); ctx.fill();
+}
+ctx.fillStyle = "#15803d";
+ctx.fillRect(m.x, m.y, m.w, 10);
+ctx.fillStyle = "#22c55e";
+ctx.fillRect(m.x, m.y, m.w, 4);
+});
+medkits.forEach(m => {
+ctx.fillStyle = "#ffffff";
+ctx.beginPath(); ctx.roundRect(m.x - 18, m.y - 16, 36, 32, 6); ctx.fill();
+ctx.strokeStyle = "#10b981"; ctx.lineWidth = 3; ctx.stroke();
+ctx.fillStyle = "#ef4444";
+ctx.fillRect(m.x - 4, m.y - 11, 8, 22);
+ctx.fillRect(m.x - 11, m.y - 4, 22, 8);
+});
+shields.forEach(s => {
+ctx.fillStyle = "rgba(56, 189, 248, 0.75)"; ctx.fillRect(s.x - 7, s.y - 40, 14, 80);
+ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2; ctx.strokeRect(s.x - 7, s.y - 40, 14, 80);
+});
+enemies.forEach(en => drawArmySoldier(en, false));
+drawArmySoldier(player, true);
+bushes.forEach(b => {
+ctx.fillStyle = "rgba(21, 128, 61, 0.88)";
+ctx.beginPath();
+ctx.arc(b.x - 20, b.y - 14, 24, 0, Math.PI * 2);
+ctx.arc(b.x + 20, b.y - 14, 24, 0, Math.PI * 2);
+ctx.arc(b.x, b.y - 26, 28, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2; ctx.stroke();
+});
+grenades.forEach(g => {
+ctx.beginPath(); ctx.arc(g.x, g.y, 8, 0, Math.PI * 2);
+ctx.fillStyle = "#22c55e"; ctx.fill();
+ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
+});
+for (let i = explosions.length - 1; i >= 0; i--) {
+let ex = explosions[i];
+ex.radius += 13; ex.alpha -= 0.08;
+ctx.beginPath(); ctx.arc(ex.x, ex.y, ex.radius, 0, Math.PI * 2);
+ctx.fillStyle = "rgba(249, 115, 22, " + Math.max(0, ex.alpha) + ")"; ctx.fill();
+if (ex.alpha <= 0) explosions.splice(i, 1);
+}
+bullets.forEach(b => {
+ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2);
+ctx.fillStyle = b.owner === "player" ? "#fde047" : "#f87171"; ctx.fill();
+});
+ctx.restore();
+animationId = requestAnimationFrame(gameLoop);
+}
 </script>
 </body>
 </html>
