@@ -926,16 +926,39 @@ animationId = requestAnimationFrame(gameLoop);
 </script>
 </body>
 </html>
-// --- REALISTIC WEB AUDIO SOUND EFFECTS ---
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let audioCtx = null;
 
 function playSFX(type) {
-  if (audioCtx.state === "suspended") audioCtx.resume();
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContextClass();
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+  const now = audioCtx.currentTime;
+
+  if (type === "BOOYAH") {
+    const notes = new Array(523, 659, 784, 1046);
+    notes.forEach((freq, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq, now + i * 0.12);
+      g.gain.setValueAtTime(0.25, now + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.12 + 0.35);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(now + i * 0.12);
+      o.stop(now + i * 0.12 + 0.35);
+    });
+    return;
+  }
+
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.connect(gain);
   gain.connect(audioCtx.destination);
-  const now = audioCtx.currentTime;
 
   if (type === "AWM") {
     osc.type = "sawtooth";
@@ -943,61 +966,66 @@ function playSFX(type) {
     osc.frequency.exponentialRampToValueAtTime(28, now + 0.32);
     gain.gain.setValueAtTime(0.45, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
-    osc.start(now); osc.stop(now + 0.32);
+    osc.start(now);
+    osc.stop(now + 0.32);
   } else if (type === "GUN") {
     osc.type = "square";
     osc.frequency.setValueAtTime(320, now);
     osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
-    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.setValueAtTime(0.2, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
-    osc.start(now); osc.stop(now + 0.09);
+    osc.start(now);
+    osc.stop(now + 0.09);
   } else if (type === "BOOM") {
     osc.type = "sawtooth";
     osc.frequency.setValueAtTime(100, now);
     osc.frequency.exponentialRampToValueAtTime(18, now + 0.5);
     gain.gain.setValueAtTime(0.5, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-    osc.start(now); osc.stop(now + 0.5);
-  } else if (type === "RELOAD" || type === "SHIELD") {
+    osc.start(now);
+    osc.stop(now + 0.5);
+  } else {
     osc.type = "triangle";
     osc.frequency.setValueAtTime(450, now);
     osc.frequency.setValueAtTime(680, now + 0.08);
     gain.gain.setValueAtTime(0.2, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-    osc.start(now); osc.stop(now + 0.18);
-  } else if (type === "BOOYAH") {
-    [523, 659, 784, 1046].forEach((freq, i) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = "triangle";
-      o.frequency.setValueAtTime(freq, now + i * 0.12);
-      g.gain.setValueAtTime(0.25, now + i * 0.12);
-      g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.12 + 0.35);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(now + i * 0.12); o.stop(now + i * 0.12 + 0.35);
-    });
+    osc.start(now);
+    osc.stop(now + 0.18);
   }
 }
 
 const origShoot = shootBullet;
 shootBullet = function(x, y, angle, owner, dmg, speed) {
-  if (owner === "player") playSFX(player.gun === "AWM" ? "AWM" : "GUN");
+  if (owner === "player") {
+    playSFX(player.gun === "AWM" ? "AWM" : "GUN");
+  }
   origShoot(x, y, angle, owner, dmg, speed);
 };
+
 const origReload = reloadGun;
 reloadGun = function() {
-  if (!player.reloading && player.ammo < player.maxAmmo) playSFX("RELOAD");
+  if (!player.reloading && player.ammo < player.maxAmmo) {
+    playSFX("RELOAD");
+  }
   origReload();
 };
+
 const origShield = deployShield;
 deployShield = function() {
-  if (player.shields > 0) playSFX("SHIELD");
+  if (player.shields > 0) {
+    playSFX("SHIELD");
+  }
   origShield();
 };
+
 const origEnd = endGame;
 endGame = function(won) {
-  if (won) playSFX("BOOYAH");
-  else playSFX("BOOM");
+  if (won) {
+    playSFX("BOOYAH");
+  } else {
+    playSFX("BOOM");
+  }
   origEnd(won);
 };
 </script>
