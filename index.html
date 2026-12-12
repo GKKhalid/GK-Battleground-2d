@@ -1041,6 +1041,42 @@ updateHUD = function() {
   const mc = document.getElementById("medkit-count");
   if (mc) mc.innerText = player.medkits || 0;
 };
+// --- MOBILE TOUCH CONTROLS SYSTEM ---
+const mobileControls = document.createElement("div");
+mobileControls.id = "mobile-controls";
+mobileControls.innerHTML = `
+  <div style="position:fixed; bottom:25px; left:20px; display:flex; gap:10px; z-index:50; pointer-events:auto;">
+    <button id="m-left" style="width:58px; height:58px; border-radius:50%; background:rgba(30,41,59,0.85); border:2px solid #38bdf8; color:white; font-size:22px; font-weight:bold;">◀</button>
+    <button id="m-right" style="width:58px; height:58px; border-radius:50%; background:rgba(30,41,59,0.85); border:2px solid #38bdf8; color:white; font-size:22px; font-weight:bold;">▶</button>
+    <button id="m-fly" style="width:64px; height:58px; border-radius:16px; background:rgba(245,158,11,0.9); border:2px solid #fde047; color:#000; font-size:14px; font-weight:900;">🚀 FLY</button>
+  </div>
+  <div style="position:fixed; bottom:95px; right:25px; display:flex; gap:10px; align-items:center; z-index:50; pointer-events:auto;">
+    <button id="m-shield" style="width:50px; height:50px; border-radius:50%; background:rgba(14,165,233,0.85); border:2px solid #bae6fd; color:white; font-size:20px;">🛡️</button>
+    <button id="m-nade" style="width:50px; height:50px; border-radius:50%; background:rgba(22,163,74,0.85); border:2px solid #86efac; color:white; font-size:20px;">💣</button>
+    <button id="m-fire" style="width:72px; height:72px; border-radius:50%; background:rgba(220,38,38,0.9); border:3px solid #fca5a5; color:white; font-size:15px; font-weight:900;">🔥 FIRE</button>
+  </div>
+`;
+document.getElementById("hud").appendChild(mobileControls);
+
+function bindTouchBtn(id, onDown, onUp) {
+  const btn = document.getElementById(id);
+  btn.addEventListener("touchstart", e => { e.preventDefault(); onDown(); }, { passive: false });
+  btn.addEventListener("touchend", e => { e.preventDefault(); if (onUp) onUp(); }, { passive: false });
+}
+
+bindTouchBtn("m-left", () => { keys[keybinds.left] = true; }, () => { keys[keybinds.left] = false; });
+bindTouchBtn("m-right", () => { keys[keybinds.right] = true; }, () => { keys[keybinds.right] = false; });
+bindTouchBtn("m-fly", () => { keys[keybinds.fly] = true; }, () => { keys[keybinds.fly] = false; });
+bindTouchBtn("m-fire", () => { mouse.down = true; }, () => { mouse.down = false; });
+bindTouchBtn("m-nade", () => { throwGrenade(); });
+bindTouchBtn("m-shield", () => { deployShield(); });
+
+canvas.addEventListener("touchmove", e => {
+  if (!gameRunning) return;
+  const touch = e.touches[0];
+  mouse.x = touch.clientX;
+  mouse.y = touch.clientY;
+}, { passive: true });
 </script>
 </body>
 </html>
