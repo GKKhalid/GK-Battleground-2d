@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>GK Battleground 2D - Jetpack & Custom Controls</title>
+<title>GK Battleground 2D - Pro Battle Royale v6.0</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
   body { background: #0f172a; color: white; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
@@ -32,6 +32,7 @@
   .hud-top-right { position: absolute; top: 20px; right: 20px; display: flex; gap: 12px; }
   .stat-box { background: rgba(0,0,0,0.75); padding: 10px 14px; border-radius: 8px; font-size: 16px; font-weight: bold; border: 1px solid #334155; }
   .stat-box span { color: #f59e0b; }
+  #kill-feed { position: absolute; top: 75px; right: 20px; text-align: right; font-size: 13px; color: #fca5a5; font-weight: bold; text-shadow: 1px 1px 2px #000; }
   .hud-bottom-right { position: absolute; bottom: 25px; right: 25px; background: rgba(0,0,0,0.75); padding: 14px 22px; border-radius: 10px; border: 2px solid #f59e0b; text-align: right; }
   .gun-name { font-size: 14px; color: #f59e0b; font-weight: bold; letter-spacing: 1px; }
   .ammo-count { font-size: 26px; font-weight: bold; }
@@ -47,7 +48,7 @@
 
 <div id="lobby-screen" class="screen">
   <h1>GK BATTLEGROUND 2D</h1>
-  <p class="subtitle">MINI MILITIA JETPACK & CUSTOM CONTROLS</p>
+  <p class="subtitle">SOLID PHYSICS & BOT-VS-BOT BATTLE ROYALE v6.0</p>
   <div class="card">
     <label style="color:#cbd5e1; font-size:14px;">ENTER SOLDIER NAME</label>
     <input type="text" id="player-name" value="GK_Khalid" maxlength="14">
@@ -103,6 +104,7 @@
     <div class="stat-box">💣 <span id="nade-count">5</span></div>
     <div class="stat-box">🛡️ <span id="shield-count">3</span></div>
   </div>
+  <div id="kill-feed"></div>
   <div class="hud-bottom-left" id="controls-hint"></div>
   <div class="hud-bottom-right">
     <div class="gun-name" id="gun-label">M4A1 - ASSAULT RIFLE</div>
@@ -130,15 +132,11 @@ let listeningBtn = null;
 function formatKeyName(code) {
   return code.replace("Key", "").replace("Arrow", "Arrow ");
 }
-
 function listenKey(action, btnEl) {
   if (listeningBtn) listeningBtn.classList.remove("listening");
-  listeningAction = action;
-  listeningBtn = btnEl;
-  btnEl.innerText = "Press key...";
-  btnEl.classList.add("listening");
+  listeningAction = action; listeningBtn = btnEl;
+  btnEl.innerText = "Press key..."; btnEl.classList.add("listening");
 }
-
 function resetKeybinds() {
   keybinds = {
     left: "KeyA", right: "KeyD", fly: "KeyW",
@@ -148,7 +146,6 @@ function resetKeybinds() {
   document.getElementById("ctrl-fire").value = "MOUSE";
   refreshSettingsUI();
 }
-
 function refreshSettingsUI() {
   document.getElementById("btn-left").innerText = formatKeyName(keybinds.left);
   document.getElementById("btn-right").innerText = formatKeyName(keybinds.right);
@@ -156,17 +153,13 @@ function refreshSettingsUI() {
   document.getElementById("btn-nade").innerText = formatKeyName(keybinds.nade);
   document.getElementById("btn-shield").innerText = formatKeyName(keybinds.shield);
   document.getElementById("btn-switch").innerText = formatKeyName(keybinds.switch);
-  document.getElementById("btn-reload").innerText = formatKeyName(keybinds.reload);
 }
-
 let gameMode = "BR";
 let gameRunning = false;
 let animationId;
-
 const WORLD_W = 2400;
 const WORLD_H = 1200;
 const GRAVITY = 0.40;
-
 let player = {};
 let bullets = new Array();
 let grenades = new Array();
@@ -184,8 +177,7 @@ e.preventDefault();
 keybinds[listeningAction] = e.code;
 listeningBtn.innerText = formatKeyName(e.code);
 listeningBtn.classList.remove("listening");
-listeningAction = null;
-listeningBtn = null;
+listeningAction = null; listeningBtn = null;
 return;
 }
 keys[e.code] = true;
@@ -221,21 +213,27 @@ document.getElementById("hud").classList.add("hidden");
 document.getElementById("end-screen").classList.add("hidden");
 document.getElementById("lobby-screen").classList.remove("hidden");
 }
+function showKillFeed(msg) {
+const feed = document.getElementById("kill-feed");
+feed.innerText = msg;
+setTimeout(() => { if (feed.innerText === msg) feed.innerText = ""; }, 3000);
+}
 function buildMiniMilitiaMap() {
 platforms = new Array(
 { x: 0, y: WORLD_H - 60, w: WORLD_W, h: 60 },
-{ x: 200, y: 920, w: 420, h: 28 },
-{ x: 1780, y: 920, w: 420, h: 28 },
-{ x: 850, y: 840, w: 700, h: 30 },
-{ x: 400, y: 620, w: 450, h: 28 },
-{ x: 1550, y: 620, w: 450, h: 28 },
-{ x: 950, y: 420, w: 500, h: 28 }
+{ x: 200, y: 920, w: 420, h: 32 },
+{ x: 1780, y: 920, w: 420, h: 32 },
+{ x: 850, y: 840, w: 700, h: 34 },
+{ x: 400, y: 620, w: 450, h: 32 },
+{ x: 1550, y: 620, w: 450, h: 32 },
+{ x: 950, y: 420, w: 500, h: 32 }
 );
 }
 function startGame(mode) {
 gameMode = mode;
 let pName = document.getElementById("player-name").value.trim() || "GK_Khalid";
 document.getElementById("hud-name").innerText = pName;
+document.getElementById("kill-feed").innerText = "";
 document.getElementById("controls-hint").innerText =
 "Move: " + formatKeyName(keybinds.left) + "/" + formatKeyName(keybinds.right) +
 " | Fly: " + formatKeyName(keybinds.fly) +
@@ -244,24 +242,20 @@ document.getElementById("controls-hint").innerText =
 " | Gun: " + formatKeyName(keybinds.switch) +
 " | Reload: " + formatKeyName(keybinds.reload);
 player = {
-x: 1200, y: 750, vx: 0, vy: 0, w: 30, h: 46,
+x: 1200, y: 740, vx: 0, vy: 0,
 hp: 200, maxHp: 200, fuel: 100, maxFuel: 100,
 name: pName, kills: 0, gun: "M4A1", ammo: 30, maxAmmo: 30,
 nades: 5, shields: 3, reloading: false, lastShot: 0, angle: 0, flying: false, onGround: false
 };
-bullets = new Array();
-grenades = new Array();
-explosions = new Array();
-shields = new Array();
-enemies = new Array();
-medkits = new Array();
+bullets = new Array(); grenades = new Array(); explosions = new Array();
+shields = new Array(); enemies = new Array(); medkits = new Array();
 buildMiniMilitiaMap();
 if (mode === "BR") {
 for (let i = 0; i < 7; i++) {
 enemies.push({
-x: 300 + i * 280, y: 300, vx: 0, vy: 0, w: 30, h: 46,
+x: 280 + i * 300, y: 280, vx: 0, vy: 0,
 hp: 150, maxHp: 150, name: botNames[i], isDummy: false,
-lastShot: 0, angle: 0, flying: false, aiTimer: 0, moveDir: 1
+lastShot: 0, angle: 0, flying: false, aiTimer: i * 15, moveDir: 1
 });
 }
 medkits = new Array(
@@ -272,7 +266,7 @@ medkits = new Array(
 player.nades = 99; player.shields = 99;
 for (let i = 0; i < 5; i++) {
 enemies.push({
-x: 920 + i * 130, y: 780, vx: 0, vy: 0, w: 30, h: 46,
+x: 920 + i * 130, y: 780, vx: 0, vy: 0,
 hp: 200, maxHp: 200, name: "Dummy_" + (i + 1), isDummy: true,
 lastShot: 0, angle: Math.PI, flying: false
 });
@@ -326,7 +320,7 @@ updateHUD();
 }
 function shootBullet(x, y, angle, owner, dmg, speed) {
 bullets.push({
-x: x + Math.cos(angle) * 26, y: y + Math.sin(angle) * 26,
+x: x + Math.cos(angle) * 28, y: y + Math.sin(angle) * 28,
 vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
 owner: owner, dmg: dmg, life: 75
 });
@@ -355,18 +349,40 @@ document.getElementById("ammo-mag").innerText = player.ammo;
 document.getElementById("nade-count").innerText = player.nades;
 document.getElementById("shield-count").innerText = player.shields;
 }
+// SOLID 4-WAY COLLISION PHYSICS (Stops flying/passing through platforms!)
 function applyPhysics(ent) {
-ent.vy += GRAVITY;
+const halfW = 14;
+const topH = 24;
+const botH = 23;
+// 1. Horizontal Move & Side Collision
 ent.x += ent.vx;
-ent.y += ent.vy;
-ent.onGround = false;
 if (ent.x < 25) ent.x = 25;
 if (ent.x > WORLD_W - 25) ent.x = WORLD_W - 25;
+for (let p of platforms) {
+if (ent.x + halfW > p.x && ent.x - halfW < p.x + p.w &&
+ent.y + botH > p.y && ent.y - topH < p.y + p.h) {
+if (ent.vx > 0) ent.x = p.x - halfW;
+else if (ent.vx < 0) ent.x = p.x + p.w + halfW;
+}
+}
+// 2. Vertical Move (Gravity / Jetpack) & Top/Bottom Solid Collision
+ent.vy += GRAVITY;
+ent.y += ent.vy;
+ent.onGround = false;
 if (ent.y < 30) { ent.y = 30; ent.vy = 0; }
 for (let p of platforms) {
-if (ent.vy >= 0 && ent.x + 12 > p.x && ent.x - 12 < p.x + p.w &&
-ent.y + 23 >= p.y && ent.y + 23 - ent.vy <= p.y + 12) {
-ent.y = p.y - 23; ent.vy = 0; ent.onGround = true;
+if (ent.x + halfW > p.x && ent.x - halfW < p.x + p.w &&
+ent.y + botH > p.y && ent.y - topH < p.y + p.h) {
+if (ent.vy > 0) {
+// Landing on top of platform
+ent.y = p.y - botH;
+ent.vy = 0;
+ent.onGround = true;
+} else if (ent.vy < 0) {
+// Hitting head on bottom of platform while flying up!
+ent.y = p.y + p.h + topH;
+ent.vy = 0;
+}
 }
 }
 }
@@ -454,6 +470,7 @@ if (Math.hypot(g.x - en.x, g.y - en.y) < 130) {
 en.hp -= 160;
 if (en.hp <= 0) {
 player.kills++;
+showKillFeed("💣 " + player.name + " eliminated " + en.name);
 if (en.isDummy) en.hp = en.maxHp;
 else enemies.splice(j, 1);
 if (gameMode === "BR" && enemies.length === 0) return endGame(true);
@@ -469,29 +486,43 @@ player.hp = Math.min(player.maxHp, player.hp + 60);
 medkits.splice(i, 1);
 }
 }
-enemies.forEach(en => {
+// SMART BOT-VS-BOT & PLAYER AI (Bots fight each other too!)
+enemies.forEach((en, idx) => {
 if (en.isDummy) { applyPhysics(en); return; }
 en.aiTimer++;
-let dist = Math.hypot(player.x - en.x, player.y - en.y);
-en.angle = Math.atan2(player.y - en.y, player.x - en.x);
-if (dist < 650) {
-en.vx = player.x > en.x ? 2.6 : -2.6;
-if (Math.abs(player.x - en.x) < 160) en.vx = 0;
-if (player.y < en.y - 40 || Math.sin(en.aiTimer * 0.05) > 0.4) {
+// Find nearest target (either Player OR another Enemy Bot!)
+let target = player;
+let minDist = Math.hypot(player.x - en.x, player.y - en.y);
+enemies.forEach((otherEn, otherIdx) => {
+if (idx !== otherIdx && !otherEn.isDummy) {
+let d = Math.hypot(otherEn.x - en.x, otherEn.y - en.y);
+if (d < minDist) {
+minDist = d;
+target = otherEn;
+}
+}
+});
+en.angle = Math.atan2(target.y - en.y, target.x - en.x);
+if (minDist < 700) {
+en.vx = target.x > en.x ? 2.6 : -2.6;
+if (Math.abs(target.x - en.x) < 150) en.vx = 0;
+// Fly around obstacles or up towards target
+if (target.y < en.y - 40 || Math.sin(en.aiTimer * 0.05) > 0.45) {
 en.vy = -5.2; en.flying = true;
 } else { en.flying = false; }
-if (now - en.lastShot > 900) {
-shootBullet(en.x, en.y, en.angle + (Math.random() - 0.5) * 0.2, en.name, 16, 15);
+if (now - en.lastShot > 850) {
+shootBullet(en.x, en.y, en.angle + (Math.random() - 0.5) * 0.22, en.name, 16, 15);
 en.lastShot = now;
 }
 } else {
 if (en.aiTimer % 90 === 0) en.moveDir *= -1;
-en.vx = en.moveDir * 2.2;
+en.vx = en.moveDir * 2.3;
 en.flying = Math.sin(en.aiTimer * 0.04) > 0.5;
 if (en.flying) en.vy = -4.8;
 }
 applyPhysics(en);
 });
+// Bullets Collision (Hits Platforms, Shields, Player, AND Other Bots!)
 for (let i = bullets.length - 1; i >= 0; i--) {
 let b = bullets[i];
 b.x += b.vx; b.y += b.vy; b.life--;
@@ -508,13 +539,21 @@ hitWall = true; break;
 }
 }
 if (hitWall) { bullets.splice(i, 1); continue; }
-if (b.owner === "player") {
+let bulletConsumed = false;
+// Check hit on any Enemy Bot (except the bot who fired it)
 for (let j = enemies.length - 1; j >= 0; j--) {
 let en = enemies[j];
-if (Math.abs(b.x - en.x) < 18 && Math.abs(b.y - en.y) < 24) {
-en.hp -= b.dmg; bullets.splice(i, 1);
+if (b.owner !== en.name && Math.abs(b.x - en.x) < 18 && Math.abs(b.y - en.y) < 24) {
+en.hp -= b.dmg;
+bullets.splice(i, 1);
+bulletConsumed = true;
 if (en.hp <= 0) {
+if (b.owner === "player") {
 player.kills++;
+showKillFeed("🔫 " + player.name + " killed " + en.name);
+} else {
+showKillFeed("⚔️ " + b.owner + " killed " + en.name);
+}
 if (en.isDummy) en.hp = en.maxHp;
 else enemies.splice(j, 1);
 if (gameMode === "BR" && enemies.length === 0) return endGame(true);
@@ -522,7 +561,8 @@ if (gameMode === "BR" && enemies.length === 0) return endGame(true);
 break;
 }
 }
-} else {
+// Check hit on Player (if fired by a bot)
+if (!bulletConsumed && b.owner !== "player") {
 if (Math.abs(b.x - player.x) < 16 && Math.abs(b.y - player.y) < 23) {
 bullets.splice(i, 1);
 if (gameMode === "BR") {
