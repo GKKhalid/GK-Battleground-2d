@@ -998,6 +998,49 @@ endGame = function(won) {
   else playSFX("BOOM");
   _end(won);
 };
+// --- PORTABLE MEDKIT & HEAL SYSTEM ---
+const medHudBox = document.createElement("div");
+medHudBox.className = "stat-box";
+medHudBox.innerHTML = '💉 <span id="medkit-count">3</span>';
+document.querySelector(".hud-top-right").appendChild(medHudBox);
+
+const healBtn = document.createElement("button");
+healBtn.className = "hud-btn";
+healBtn.style.cssText = "background:#10b981; border:1px solid #34d399;";
+healBtn.innerText = "💉 HEAL (H)";
+healBtn.onclick = function() { useMedkit(); };
+document.querySelector(".hud-action-row").prepend(healBtn);
+
+function useMedkit() {
+  if (!gameRunning || player.hp >= player.maxHp) return;
+  if (player.medkits > 0) {
+    player.medkits--;
+    player.hp = Math.min(player.maxHp, player.hp + 80);
+    if (typeof playSFX === "function") playSFX("SHIELD");
+    showKillFeed("💉 Used Medkit! (+80 HP)");
+    updateHUD();
+  } else {
+    showKillFeed("❌ No Medkits Left!");
+  }
+}
+
+window.addEventListener("keydown", e => {
+  if (e.code === "KeyH" && gameRunning) useMedkit();
+});
+
+const _startGame = startGame;
+startGame = function(mode) {
+  _startGame(mode);
+  player.medkits = mode === "BR" ? 3 : 99;
+  updateHUD();
+};
+
+const _updateHUD = updateHUD;
+updateHUD = function() {
+  _updateHUD();
+  const mc = document.getElementById("medkit-count");
+  if (mc) mc.innerText = player.medkits || 0;
+};
 </script>
 </body>
 </html>
